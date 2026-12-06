@@ -315,7 +315,7 @@ class GuideMixin:
     # ------------------------------------------------------------------ texts
 
     def _guide_values(self, hero: Hero) -> dict[str, Any]:
-        """The numbers the guide texts name, read from balance.yaml (so a text never says an old number)."""
+        """Guide values use balance.yaml plus the current hero's energy and backpack values."""
         b = self.content.balance
         t = self.texts
         per_move = int(b["energy"].get("per_move", 0))
@@ -332,7 +332,7 @@ class GuideMixin:
             "batch": ", ".join(str(n) for n in b["energy"]["batch"]),
             "cap": self._bag_types_cap(hero), "per": self._pack_per_type(),     # D-338 (0.62): types and units of each
             "hunt": b["hunt"]["energy"],
-            "energy_now": hero.energy, "max_energy": b["energy"]["max"],
+            "energy_now": hero.energy, "max_energy": self._energy_max(hero),
             "period": self._fmt_duration(self._energy_period()),
             "min_lejania": b["camps"]["min_lejania"],
         }

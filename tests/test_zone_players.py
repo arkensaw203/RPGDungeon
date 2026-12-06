@@ -64,8 +64,8 @@ def test_idle_players_disappear_and_come_back_with_their_next_button(service, cl
 def test_busy_hero_stays_listed_with_the_chat_closed(service, clock):
     join(service, "test:1", "Lyra")
     join(service, "test:2", "Bram")
-    service.act("test:2", "do:gather:20")                   # 20 × 8 min in the Claro, no more buttons
-    clock.advance(40 * MIN)
+    service.act("test:2", "do:gather:20")                   # 20 gathers in the Claro, no more buttons
+    clock.advance((service.content.balance["presence"]["minutes"] + 1) * MIN)
     service.tick()
     view = service.act("test:1", "home")
     assert "• Bram · 🤺 Guerrero · nv 1 · 🧺 recolectando" in view.body          # 0.42: 🧺 (🪓 is 🪓 Talar now, D-314)
