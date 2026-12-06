@@ -91,7 +91,7 @@ talents:                     # [ES] talentos por nivel (D-68, D-79): 1 punto por
   dual: {min_points: 10, cost_bags: 3}   # [ES] D-88: doble especialización: 10 puntos en tu especialización principal y 3 💰 bolsas
 
 explore:
-  minutes: 10
+  minutes: 5
   encounter: 0.45
   item: 0.35                 # [ES] el resto es oro
   xp_per_step: 3             # [ES] pedido del dueño: explorar da experiencia en cada vuelta
@@ -351,7 +351,7 @@ stock:                       # [ES] D-87: los recursos de cada zona se agotan si
     min_rank: 1              # [ES] desde qué rango cuenta (1 = apenas lo aprendes)
 
 gather:                      # [ES] recolectar en la zona actual
-  minutes: 8
+  minutes: 4
   amount: [1, 3]             # [ES] unidades por recolección (más 1 cada 3 niveles de zona)
   encounter_scale: 0.4       # [ES] probabilidad de pelea = peligro del bioma × esto
   own_land_bonus: 1.0        # [ES] D-87 daba 1,5 (+50 % al recolectar en el territorio de tu campamento). D-309 (confirmada por el dueño el 20-oct-2026, E-217): la 🌾 cosecha de la muralla (bloque harvest) lo REEMPLAZA, así que desde la 0.49 vale 1,0 (sin bono). La clave queda (la lee GameService._gather_step con las ⚒️ Herramientas encima); no volver a subirla sin el dueño (D-239.3: nada de bonos de farmeo aparte)
