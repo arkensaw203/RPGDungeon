@@ -1675,7 +1675,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         ensure_talents(self.content.classes, self.content.balance, hero)
         energy = self.content.balance["energy"]
         if hero.energy_version < energy["version"]:   # 0.6.1: everyone starts again with full energy (D-78)
-            hero.energy = max(hero.energy, energy["max"])
+            hero.energy = max(hero.energy, self._energy_max(hero))
             hero.energy_version = energy["version"]
         if hero.explored and not hero.exploration:      # 0.8.1: one old exploration counts as 25 % (D-87)
             hero.exploration = {key: 25 for key in hero.explored}
@@ -1691,6 +1691,9 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         self._grant_book_gifts(hero)                        # D-328 (0.52): the books the refining, ⚗️ and 🩺 did not ask before
         self._scroll_sync(hero)                             # D-326: the backpack counts the 🗺️ scrolls of Hero.map_scrolls
         return hero
+
+    def _energy_max(self, hero: Hero) -> int:
+        return hero.energy_max or self.content.balance["energy"]["max"]
 
     def _hero_icon(self, hero: Hero) -> str:
         """The hero's icon: its main spec's unique icon once it has points, else its class icon (D-70)."""
@@ -2117,14 +2120,14 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
 
     def _regen_energy(self, hero: Hero, now: float) -> None:
         """Lazy energy regeneration: +1 every (day / per_day) seconds, up to the max (D-65)."""
-        cfg = self.content.balance["energy"]
-        if hero.energy >= cfg["max"] or not hero.energy_at:
+        energy_max = self._energy_max(hero)
+        if hero.energy >= energy_max or not hero.energy_at:
             hero.energy_at = now
             return
         gained = int((now - hero.energy_at) // self._energy_period())
         if gained > 0:
-            hero.energy = min(cfg["max"], hero.energy + gained)
-            hero.energy_at = now if hero.energy >= cfg["max"] else hero.energy_at + gained * self._energy_period()
+            hero.energy = min(energy_max, hero.energy + gained)
+            hero.energy_at = now if hero.energy >= energy_max else hero.energy_at + gained * self._energy_period()
 
     def _spend_energy(self, hero: Hero, kind: str, cost: int | None = None) -> bool:
         """Pay the energy of a non-combat action: move, explore or gather (D-78); hunting passes its own cost (D-106)."""
@@ -2133,7 +2136,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return True
         if hero.energy < cost:
             return False
-        if hero.energy >= self.content.balance["energy"]["max"]:
+        if hero.energy >= self._energy_max(hero):
             hero.energy_at = self.clock.now()
         hero.energy -= cost
         return True
@@ -2437,8 +2440,10 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         group = self.content.classes[class_id].get("group", class_id)
         stats = hero_stats(self.content.classes[class_id], 1)
         hero = Hero(id=account_id, name=pending["name"], class_id=class_id, gold=hb["start_gold"], hp=stats["max_hp"],
-                    energy=self.content.balance["energy"]["max"], energy_at=self.clock.now(),
+                    energy_at=self.clock.now(),
                     belt=dict(hb["start_belt"]), backpack=dict(hb["start_backpack"]), last_regen_at=self.clock.now())
+        hero.energy_max = self._energy_max(hero)
+        hero.energy = hero.energy_max
         hero.unlocked = [base_response(self.content.classes, group)]
         bx, by = self._bonfire_with_room(0, 0, account_id)   # D-265: born at the bonfire nearest the Claro with room
         hero.x, hero.y, hero.home = bx, by, [bx, by]
@@ -3489,7 +3494,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
     def _status_line(self, hero: Hero) -> str:
         stats = hero_stats(self._kit(hero), hero.level)
         return self.texts.t("hero.status_line", hp=hero.hp, max_hp=stats["max_hp"], gold=self._money(hero.gold), level=hero.level,
-                            energy=hero.energy, max_energy=self.content.balance["energy"]["max"])
+                            energy=hero.energy, max_energy=self._energy_max(hero))
 
     def _zone_view(self, hero: Hero, notice: str | None = None) -> View:
         """📍 Zona: where you are, its resources, camps, lair, enemy camp, dungeon, resource node, players and the 4 routes.
@@ -3853,7 +3858,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         """
         t = self.texts
         stations, _ = self._stations_here(hero)
-        energy_max = self.content.balance["energy"]["max"]
+        energy_max = self._energy_max(hero)
         cook_rank = self._prof_rank(hero, COOK_PROFESSION) if COOK_PROFESSION in self._prof_catalog() else 0
         if COOK_PROFESSION in self._prof_catalog() and not self._knows(hero, COOK_PROFESSION):
             lines = [t.t("hub.cook_unlearned")]         # D-257: 🍲 Cocina is a profession you learn first
@@ -4168,7 +4173,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         return lines + self._story_level_lines(hero)
 
     def _pay_referral(self, hero: Hero) -> None:
-        """When an invited hero reaches the reward level, the inviter gets bonus energy (once)."""
+        """When an invited hero reaches the reward level, the inviter gains bonus maximum energy."""
         cfg = self.content.balance["invite"]
         if not hero.referred_by or hero.referral_paid or hero.level < cfg["reward_level"]:
             return
@@ -4178,7 +4183,10 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return
         inviter = Hero.from_dict(data)
         cap = self.content.balance["energy"]["max"] * cfg["cap_factor"]
-        inviter.energy = min(cap, inviter.energy + cfg["bonus_referrer"])
+        new_max = min(cap, self._energy_max(inviter) + cfg["bonus_referrer"])
+        inviter.energy_max = new_max
+        if inviter.energy < new_max:
+            inviter.energy = min(new_max, inviter.energy + cfg["bonus_referrer"])
         inviter.invites += 1
         self._save(inviter)
 
@@ -8313,12 +8321,13 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                 "harvest_cap": int(float(cfg.get("cap_days", 7))), "harvest_zone": round(per_zone),
                 "wall_level": int(wall.get("level", 5))}
 
-    def _faq_values(self) -> dict[str, Any]:
-        """The numbers the answers show, read from balance.yaml every time (an answer never keeps an old number).
+    def _faq_values(self, hero: Hero | None = None) -> dict[str, Any]:
+        """The numbers the answers show, using the current hero's energy max when available.
 
         [ES]
         Qué hace: arma los valores que llenan los marcadores de las respuestas ({energy_max}, {found_cost}, {hp_full}...)
-        con content/balance.yaml y content/*.yaml. Si una respuesta nueva pide otro número, se agrega aquí.
+        con content/balance.yaml y content/*.yaml; {energy_max} usa el tope del héroe cuando se conoce. Si una respuesta nueva
+        pide otro número, se agrega aquí.
         La llama: _duda_view. Si cambia, afecta: lo que dicen las respuestas de ❓ Dudas (tests/test_menus_y_dudas.py revisa
         que ninguna quede con un marcador sin llenar). D-305 (0.42): {base_regen} y {base_units} (_base_regen_values).
         D-325 (0.49): {own_bonus} (el +50 % de tu territorio) ya no está; la 🌾 cosecha de la muralla trae {harvest_pct},
@@ -8346,7 +8355,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         chest = dict(cur.get("chest_recipe", {}))
         chest_bags = int(chest.pop("bags", 0))
         return {
-            "energy_max": energy["max"], "energy_day": energy["per_day"],
+            "energy_max": self._energy_max(hero) if hero else energy["max"], "energy_day": energy["per_day"],
             "energy_every": self._fmt_duration(86400 / max(1, energy["per_day"])),
             "move_cost": t.t("dudas.value.move_cost", n=move) if move else t.t("dudas.value.move_free"),
             "travel_first": travel["first_minutes"], "travel_max": travel["max_minutes"], "walk_max": travel.get("walk_max", 50),
@@ -8550,7 +8559,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return self._dudas_view(hero, notice=t.t("dudas.unknown_code", code=f"/{code}"))
         self._dudas_open(hero)
         related = [c for c in entry.get("related") or [] if c in entries and c != code]
-        body = [t.t(f"faq.{code}.a", **self._faq_values())]
+        body = [t.t(f"faq.{code}.a", **self._faq_values(hero))]
         if related:
             body += ["", t.t("dudas.related"), *[self._faq_line(c) for c in related]]
         body += ["", t.t("dudas.again")]
@@ -8638,8 +8647,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return self.texts.t(f"class_group.{entry['class']}.name")
         return self.texts.t(f"guides_page.{gid}.title")
 
-    def _guidebook_values(self) -> dict[str, Any]:
-        """The numbers and names the guides show: those of ❓ Dudas (_faq_values) and a few more, read from content each time.
+    def _guidebook_values(self, hero: Hero | None = None) -> dict[str, Any]:
+        """The numbers and names the guides show: those of ❓ Dudas (_faq_values), including the hero's energy max, and a few more.
 
         [ES]
         Qué hace: arma los valores de los marcadores de las guías ({gather_low}, {bonfires}, {class_prices}...) con
@@ -8660,7 +8669,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                      if pdef.get("branch") == "gather" and not pdef.get("retired")]
         prices = [t.t("guides.value.free") if int(p) == 0 else self._money(int(p))
                   for p in (b.get("class_change") or {}).get("prices") or []]
-        values = self._faq_values()
+        values = self._faq_values(hero)
         values.update({
             "explore_energy": b["energy"].get("per_explore", 1), "gather_energy": b["energy"].get("per_gather", 1),
             "gather_low": b["gather"]["amount"][0], "gather_high": b["gather"]["amount"][-1],
@@ -8778,7 +8787,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         if entry is None:
             return self._guidebook_view(hero)
         self._dudas_open(hero)
-        values = self._guidebook_values()
+        values = self._guidebook_values(hero)
         if entry.get("class"):
             body = self._guidebook_class_lines(entry["class"], values)
         else:
@@ -9535,7 +9544,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
 
     def _pay_energy(self, hero: Hero, cost: int) -> None:
         """Pay `cost` energy (the caller checked it is there); same rule as _spend_energy (D-78)."""
-        if hero.energy >= self.content.balance["energy"]["max"]:
+        if hero.energy >= self._energy_max(hero):
             hero.energy_at = self.clock.now()
         hero.energy -= cost
 
@@ -9625,7 +9634,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             body += [""] + perk_lines if perk_lines else []
         stations, where = self._stations_here(hero)
         body += ["", self._stations_line(where, stations) if (where or not hero.activity) else t.t("activity.busy"),
-                 t.t("prof.energy", energy=hero.energy, max=self.content.balance["energy"]["max"])]
+                 t.t("prof.energy", energy=hero.energy, max=self._energy_max(hero))]
         actions = []
         if stations:
             actions = [Action(id="est:refine:0", label=t.t("prof.refine_button")), Action(id="est:craft:0", label=t.t("prof.craft_button"))]
@@ -9752,7 +9761,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                                                    title=self._rank_title(self._prof_rank(hero, only)), bar=self._rank_bar(hero, only))
                  if only else t.t(f"prof.station_intro_{branch}"))
         body = [intro, self._stations_line(where, stations),
-                t.t("prof.energy", energy=hero.energy, max=self.content.balance["energy"]["max"])]
+                t.t("prof.energy", energy=hero.energy, max=self._energy_max(hero))]
         if any(self._tiered(recipes[rid]["profession"]) for _, rid, _ in shown):
             body.append(t.t("recipe_tier.legend"))                        # D-306: 🟧 🟨 🟩 ⬜ in one line
         if shown:
@@ -10546,7 +10555,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                      raro=by_rarity.get("raro", 3), epico=by_rarity.get("epico", 4), per=dis.get("per_levels", 20), energy=dis.get("energy", 1))]
         worn = [f"{self._gear_name(i)} ({self._enchant_text(hero, i)})" for i in hero.gear.values() if self._enchant_text(hero, i)]
         body += ["", t.t("ench.worn_title", items=" · ".join(worn)) if worn else t.t("ench.worn_none"), t.t("ench.how"),
-                 t.t("prof.energy", energy=hero.energy, max=self.content.balance["energy"]["max"])]
+                 t.t("prof.energy", energy=hero.energy, max=self._energy_max(hero))]
         actions = [Action(id="gear:0", label=t.t("ench.pick_button")), Action(id="oficios", label=t.t("menu.back"))]
         return View(kind="enchanting", title=t.t("ench.title"), body=body, actions=actions, notice=notice)
 
@@ -10606,7 +10615,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                             bonus=t.t("ench.disenchant_bonus", pct=pct) if pct else "", energy=energy))
             if not hero.activity and hero.energy >= energy:
                 actions.append(Action(id=f"dis:{item_id}", label=t.t("ench.disenchant_button")))
-        body.append(t.t("prof.energy", energy=hero.energy, max=self.content.balance["energy"]["max"]))
+        body.append(t.t("prof.energy", energy=hero.energy, max=self._energy_max(hero)))
         actions.append(Action(id=f"item:{item_id}", label=t.t("menu.back")))
         return View(kind="enchant", title=t.t("ench.piece_title"), body=body, actions=actions, notice=notice)
 
@@ -12380,7 +12389,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         zone = self._zone(hero.x, hero.y)
         class_line = (t.t("hero.class_line", cls=self._hero_title(hero), role=t.t("role." + cdef.get("role", "ataque")))
                       if hero.talents.get(hero.class_id) else self._hero_title(hero))
-        energy_max = self.content.balance["energy"]["max"]
+        energy_max = self._energy_max(hero)
         if hero.energy >= energy_max:
             energy_timer = t.t("hero_card.energy_full")
         else:
@@ -12562,7 +12571,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                    per=self.content.balance["chain"]["energy"]["per_turn"])] if cdef.get("system") == "chain" else    # 0.31
               [t.t("stats.stamina", value=self.content.balance["combat"]["stamina_max"]),
                t.t("stats.resource", resource=t.t(f"resource.{cdef['resource']}"), value=cdef.get("resource_max", 100))]),
-            t.t("stats.energy", value=hero.energy, max=self.content.balance["energy"]["max"], per_day=self.content.balance["energy"]["per_day"]),
+            t.t("stats.energy", value=hero.energy, max=self._energy_max(hero), per_day=self.content.balance["energy"]["per_day"]),
             t.t("stats.toxicity", value=self.content.balance["combat"]["toxicity_max"]),
             t.t("stats.talents_armor" if round(bonus.get("armor", 0) * 100) else "stats.talents",   # D-110: Defensa points add armor
                 attack=round(bonus.get("attack", 0) * 100), hp=round(bonus.get("hp", 0) * 100), armor=round(bonus.get("armor", 0) * 100)),
