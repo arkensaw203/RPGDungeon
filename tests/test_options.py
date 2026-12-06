@@ -371,7 +371,8 @@ def test_auto_hunting_goes_in_batches_of_two_energy_per_prey(service, clock, wea
     clock.advance(16 * MINUTE)
     pushes = pushes_for(service, "test:1")
     hero = service._load("test:1")
-    assert hero.kills == kills + 2 and hero.activity is None and hero.energy == 46
+    expected = 46 + int((32 * MINUTE) // service._energy_period())
+    assert hero.kills == kills + 2 and hero.activity is None and hero.energy == expected
     assert len(pushes) == 1 and "2 peleas automáticas: 2 ganadas" in pushes[0].notice
     assert not service.texts.missing
 
@@ -388,6 +389,7 @@ def test_hunting_batch_stops_properly(service, clock):
     assert len(pushes) == 1 and service._load("test:1").activity is None
     hero = service._load("test:1")
     hero.energy = 10
+    hero.energy_at = clock.now()
     service._save(hero)
     service.act("test:1", "do:hunt:10")
     stopped = service.act("test:1", "stop")                 # ❌ Detener gives the prey in progress back

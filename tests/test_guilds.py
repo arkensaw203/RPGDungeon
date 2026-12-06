@@ -207,13 +207,13 @@ def test_counters_rise_with_exploring_winning_and_gathering(service, clock):
     new_guild(service)
     place(service, "test:1", 7, 0, backpack={}, energy=50)
     service.act("test:1", "do:explore:3")
-    clock.advance(3 * 10 * 60 + 5)
+    clock.advance(3 * service.content.balance["explore"]["minutes"] * 60 + 5)
     service.view("test:1")
     done = service.store.get("guild", "6:0")["progress"]["explorations"]
     assert 1 <= done <= 3 and done == 50 - service._load("test:1").energy    # 1 exploration per energy spent
     place(service, "test:1", 7, 0, backpack={})                    # drop the finds: count only what is gathered
     service.act("test:1", "do:gather:2")
-    clock.advance(2 * 8 * 60 + 5)
+    clock.advance(2 * service.content.balance["gather"]["minutes"] * 60 + 5)
     service.view("test:1")
     gathered = sum(service._load("test:1").backpack.values())
     progress = service.store.get("guild", "6:0")["progress"]

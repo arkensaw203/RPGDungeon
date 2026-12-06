@@ -59,18 +59,18 @@ travel:
 
 energy:                      # [ES] energía para toda acción fuera del combate (D-65, D-78)
   max: 50
-  per_day: 72                # [ES] se recupera de a 1, repartido en el día (1 cada 36 min)
+  per_day: 72                # [ES] se recupera de a 1, repartido en el día (1 cada 20 min)
   per_move: 0                # [ES] D-190 (confirmada): moverse entre zonas no gasta energía, solo tiempo (antes 1 por zona, D-78). Subirlo vuelve a cobrar cada zona del viaje
   per_explore: 1             # [ES] cada exploración
   per_gather: 1              # [ES] cada recolección
   batch: [1, 5, 10, 20, 40]  # [ES] D-87: cuánta energía gastar seguido al explorar o recolectar (más "todo"); moverse no va en lote. D-351 (0.63.1): el 1, de a una vuelta
   version: 2                 # [ES] subirlo llena la energía de todos una vez (0.6.1: todos a 50). Nunca toca el progreso
 
-invite:                      # [ES] invitar jugadores da energía (D-65): se paga apenas el invitado entra con el enlace y crea su héroe
+invite:                      # [ES] D-352: cada invitación que llega al nivel de premio sube el máximo y la energía actual
   bonus_referrer: 1
   bonus_invited: 0
   reward_level: 1
-  cap_factor: 2              # [ES] la energía extra puede llegar hasta 2 × el máximo
+  cap_factor: 2              # [ES] D-352: el máximo puede llegar hasta 2 × el máximo base
 
 community:                   # [ES] D-350 (0.63.1): el chat global de jugadores (enlace comprobado por el dueño el 1-nov-2026)
   # [ES] Sale al pie de 👤 Héroe en los tres clientes (engine/service/game.py _hero_view). Vacío ("") = no se muestra.
