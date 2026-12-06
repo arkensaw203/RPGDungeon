@@ -242,6 +242,7 @@ class Hero:
     tutorial: int = 0
     energy: int = 20
     energy_at: float = 0.0
+    energy_max: int = 0
     invites: int = 0
     referred_by: str | None = None
     referral_paid: bool = False

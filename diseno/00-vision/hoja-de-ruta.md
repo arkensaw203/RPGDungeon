@@ -42,7 +42,7 @@ El diseño se escribió primero, como un juego de años. Desde D-59 se programa 
 | **Talentos** | La especialización se elige con el primer punto. Se puede reiniciar por oro. Doble especialización con 10 puntos y 3 💰 bolsas | D-68, D-74, D-88 | `content/balance.yaml` (`talents`) |
 | **Combate** | Por turnos, con avisos y 6 botones como máximo: ⚔️ Atacar, 3 habilidades elegibles, 🏃 Huir y 🎒 Mochila | D-46, D-79 | `engine/combat/` |
 | **Mapa** | Mapa infinito por coordenadas, 9 biomas y 18 enemigos. Viajar toma 2, 2, 3, 3… minutos según la distancia al Claro o a tu campamento | D-58, D-61, D-78 | `engine/world/`, `content/biomes.yaml` |
-| **Energía** | 50 como máximo y 40 por día. Moverse, explorar y recolectar gastan 1. Explorar y recolectar van en lotes de 5, 10, 20, 40 o toda | D-65, D-78, D-87 | `content/balance.yaml` (`energy`) |
+| **Energía** | 50 de máximo base y 72 por día. Cada invitación que llega al nivel de premio suma 1 al máximo y a la energía actual, hasta 2 × el máximo base; moverse es gratis, explorar y recolectar gastan 1 | D-65, D-78, D-87, D-190, D-352 | `content/balance.yaml` (`energy`, `invite`) |
 | **Recursos** | 6 recursos en regiones de distintos tamaños. Cada zona se explora por porcentaje hasta el 100 %. Lo que se recolecta mucho se agota y vuelve con el tiempo | D-87 | `engine/world/resources.py` |
 | **El Claro** | Campamento base de todos: **no crece** (D-98; su obra común se quitó en la 0.11). Tiene mercader, posada, costura de bolsas y armado de cofres | D-45, D-71 | `content/balance.yaml` (`settlement`) |
 | **Campamentos** | Los jugadores los fundan lejos del Claro, les ponen nombre, aceptan miembros y los agrandan zona por zona hasta castillo | D-71, D-81, D-84, D-87 | `content/balance.yaml` (`camps`), `engine/world/territory.py` |
@@ -50,7 +50,7 @@ El diseño se escribió primero, como un juego de años. Desde D-59 se programa 
 | **Salud** | La vida vuelve sola. Si caes, vuelve mucho más lento, salvo con pociones o la posada | D-83 | `content/balance.yaml` (`regen`) |
 | **Monedas** | 🥉 bronce, 🥈 plata, 🥇 oro, 💰 bolsas que se cosen y 💎 diamantes que se compran. Con diamantes solo hay aceleradores y cosméticos | D-43, D-80, D-85 | `content/balance.yaml` (`currency`) |
 | **Jefe** | Raigambre, el primer Guardián de región, en (5, 2). Pelea por fases, sin huida, con Recuerdo y título de Pionero | D-82 (provisional) | `content/enemies.yaml` |
-| **Comunidad** | Tutorial con pistas, enlace de invitación que da energía y avisos de parche a todos | D-56, D-65, D-67 | `content/patches.yaml` |
+| **Comunidad** | Tutorial con pistas, enlace de invitación que aumenta el máximo y la energía actual, y avisos de parche a todos | D-56, D-65, D-67, D-352 | `content/patches.yaml` |
 | **Pantalla** | Máximo 4 botones arriba y 6 en el menú fijo de abajo: 📍 Zona · 🧭 Explorar · 🏕️ Campamento · 👤 Héroe · 🛡️ Gremio · ⚙️ Opciones (D-114, D-281) | D-66, D-75, D-86, D-114 | `engine/service/game.py` (`menu`) |
 
 ### 1.2 Los parches publicados
