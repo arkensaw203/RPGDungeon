@@ -285,7 +285,7 @@ def explore_round(service, clock, monkeypatch, chance, auto):
     monkeypatch.setattr(GameService, "_stealth_chance", lambda self, hero: chance)
     ready(service, auto=auto, level=30)
     service.act("test:1", "do:explore:5")
-    clock.advance(10 * MINUTE)
+    clock.advance(service.content.balance["explore"]["minutes"] * MINUTE)
     pushes = [view for acc, view in service.tick() if acc == "test:1"]
     return service._load("test:1"), pushes
 
