@@ -28,6 +28,7 @@ Si cambias esto, revisa:
 
 from __future__ import annotations
 
+import os
 import sys
 
 from adapters.storage import SqliteStore
@@ -83,7 +84,10 @@ def main() -> None:
     """Run the console loop. [ES] Qué hace: el bucle de juego en consola. La llaman: python -m adapters.cli.play. Si cambia, afecta: solo la consola."""
     utf8_output()                      # Windows: the console is cp1252 by default and every screen has emoji
     fast = "--fast" in sys.argv
-    service = GameService(load_content(), SqliteStore("data/consola.sqlite3"), SystemClock(), time_scale=1 / 600 if fast else 1.0)
+    raw_admins = os.environ.get("RPG_ADMIN_ACCOUNTS", "")
+    admins = {part.strip() for part in raw_admins.split(",") if part.strip()}
+    service = GameService(load_content(), SqliteStore("data/consola.sqlite3"), SystemClock(),
+                          time_scale=1 / 600 if fast else 1.0, admin_accounts=admins)
     account = ACCOUNT
     view = service.view(account)
     while True:

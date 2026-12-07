@@ -1,4 +1,10 @@
 from conftest import make_hero
+from engine.core import MemoryStore
+from engine.service import GameService
+
+
+def _admin_service(content, clock):
+    return GameService(content, MemoryStore(), clock, world_seed=12345, admin_accounts={"test:1"})
 
 
 def test_new_heroes_store_their_max_and_legacy_heroes_fall_back(service):
@@ -92,3 +98,84 @@ def test_referral_does_not_reduce_legacy_energy_above_new_max(service):
     inviter = service._load("test:1")
     assert inviter.energy_max == base_max + service.content.balance["invite"]["bonus_referrer"]
     assert inviter.energy == base_max + 10
+
+
+def test_sync_energy_commands_are_registered(content, clock):
+    service = _admin_service(content, clock)
+
+    commands = service.commands()
+    assert commands["/sincroenergia"] == "syncenergy"
+    assert commands["/syncenergy"] == "syncenergy"
+
+
+def test_sync_energy_denies_non_admin_without_changing_records(content, clock):
+    service = _admin_service(content, clock)
+    make_hero(service, account="test:2")
+    stored = service.store.get("hero", "test:2")
+    stored.update(invites=3, energy=27, energy_max=70)
+    service.store.put("hero", "test:2", stored)
+    before = service.store.get("hero", "test:2")
+
+    view = service.act("test:2", "syncenergy")
+
+    assert view.notice == service.texts.t("admin.sync_denied")
+    assert service.store.get("hero", "test:2") == before
+
+
+def test_sync_energy_updates_all_heroes_without_changing_current_energy(content, clock):
+    service = _admin_service(content, clock)
+    for account, name in (("test:1", "Lyra"), ("test:2", "Bram"), ("test:3", "Mira")):
+        make_hero(service, account=account, name=name)
+
+    entries = {
+        "test:1": {"invites": 0, "energy": 70, "energy_max": 70},
+        "test:2": {"invites": 3, "energy": 31, "energy_max": 50},
+        "test:3": {"invites": 60, "energy": 44, "energy_max": 50},
+    }
+    for account, values in entries.items():
+        stored = service.store.get("hero", account)
+        stored.update(values)
+        service.store.put("hero", account, stored)
+    energies_before = {
+        account: service.store.get("hero", account)["energy"]
+        for account in entries
+    }
+
+    view = service.act("test:1", "syncenergy")
+
+    assert "3 héroes actualizados" in view.notice
+    assert "0 ya estaban al día" in view.notice
+    assert service.store.get("hero", "test:1")["energy_max"] == 50
+    assert service.store.get("hero", "test:2")["energy_max"] == 53
+    assert service.store.get("hero", "test:3")["energy_max"] == 100
+    assert {
+        account: service.store.get("hero", account)["energy"]
+        for account in entries
+    } == energies_before
+
+    repeated = service.act("test:1", "syncenergy")
+    assert "0 héroes actualizados" in repeated.notice
+    assert "3 ya estaban al día" in repeated.notice
+    assert {
+        account: service.store.get("hero", account)["energy"]
+        for account in entries
+    } == energies_before
+
+
+def test_sync_energy_works_during_combat_and_without_an_admin_hero(content, clock):
+    service = _admin_service(content, clock)
+    make_hero(service, account="test:1")
+    make_hero(service, account="test:2", name="Bram")
+
+    stored = service.store.get("hero", "test:2")
+    stored["energy_max"] = 70
+    service.store.put("hero", "test:2", stored)
+    service.store.put("combat", "test:1", {"turn": 1})
+    combat_view = service.act("test:1", "syncenergy")
+    assert "1 héroes actualizados" in combat_view.notice
+    assert service.store.get("hero", "test:2")["energy_max"] == 50
+
+    service.store.delete("hero", "test:1")
+    no_hero_view = service.act("test:1", "syncenergy")
+    assert no_hero_view.kind.startswith("create")
+    assert "0 héroes actualizados" in no_hero_view.notice
