@@ -8,6 +8,10 @@ common:
   use_buttons: "Usa los botones de abajo."
   decimal_sep: ","                 # D-250: 1,5 en español; 1.5 en inglés (GameService._num)
 
+admin:
+  sync_denied: "⛔ No tienes permiso para sincronizar la energía."
+  sync_done: "✅ Energía sincronizada: {changed} héroes actualizados, {same} ya estaban al día (base {base}, tope {cap})."
+
 # D-250: 🌐 el idioma del jugador. La primera pantalla (al tocar /start sin héroe) muestra language.title y language.ask
 # en todos los idiomas a la vez, porque todavía no sabemos cuál lee; cada botón lleva el nombre del idioma en ese idioma.
 language:
