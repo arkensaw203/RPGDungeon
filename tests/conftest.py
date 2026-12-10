@@ -80,10 +80,10 @@ def weak_wild_monsters(content):
 
 @pytest.fixture
 def auto_fights_on(content):
-    """Tests of the automatic fights, switched off in the game since 0.33 (D-258): they turn them back on.
+    """Explicit guard for tests that require automatic fights to be enabled.
 
-    [ES] Las peleas automáticas se apagaron (balance.yaml auto_fight.enabled: false) pero el código queda para volver; sus
-    pruebas las prenden en su contenido de prueba para seguir cuidándolo.
+    [ES] Las peleas automáticas vuelven a estar activas por D-353. Esta fixture queda como guardia explícita para las pruebas
+    enfocadas que dependen de ellas; no cambia el valor que trae balance.yaml.
     """
     content.balance["auto_fight"]["enabled"] = True
 

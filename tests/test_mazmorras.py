@@ -6,8 +6,8 @@ ese día. Lo de adentro cambia cada día y es igual para todos: la familia (nunc
 camino y el cofre. La chica tiene siempre 4 salas y el jefe, el cofre sale una vez por día, es modesto y puede traer equipo de
 otra clase (D-165); huir o caer no borra lo despejado. La profunda se endurece piso a piso, se elige ⬇️ Bajar o 🚪 Salir con
 lo ganado, caer deja la mitad de la bolsa, el récord queda y entre pisos la vida no vuelve sola. El mapa marca 🕳️ (la cueva, D-181) lo que está
-cerca y 🕳️ / 🌀 lo que ya conoces. Las peleas automáticas nunca pelean una mazmorra (D-114). Ninguna pantalla pasa de 4 botones
-(6 en combate), ningún texto falta y los héroes de antes cargan.
+cerca y 🕳️ / 🌀 lo que ya conoces. Las peleas automáticas nunca pelean una mazmorra (D-114). Estas pantallas no pasan de 4 botones
+(6 en combate); ⚙️ Opciones tiene 9 desde D-353. Ningún texto falta y los héroes de antes cargan.
 """
 
 from collections import deque
@@ -429,7 +429,7 @@ def test_leaving_the_zone_closes_the_run_with_the_whole_pot(service, clock):
 def test_automatic_fights_never_fight_in_a_dungeon(service, auto_fights_on):
     at_dungeon(service, "small", level=20)
     hero = service._load("test:1")
-    hero.options["fights"] = "auto"          # D-258: the button left; the code stays (fixture auto_fights_on)
+    hero.options["fights"] = "auto"          # D-114: auto-fights still never handle dungeon fights
     service._save(hero)
     service.act("test:1", "dgo")
     hero = service._load("test:1")

@@ -833,8 +833,8 @@ recipe_tiers:                # [ES] D-306 (confirmada, E-221 y E-222; en el jueg
         - anchor: festin               # [ES] rango 75, 27
         - anchor: banquete             # [ES] rango 100, 45
 
-auto_fight:                  # [ES] D-258 (0.33): apagadas por ahora (enabled: false). D-114 (confirmada): ⚙️ Opciones de cada jugador y peleas automáticas en los lotes (mapa-infinito-y-viaje.md §1.12.1). Números propuestos por Claude: se ajustan en la beta
-  enabled: false             # [ES] D-258 (0.33, pedido del dueño): sin peleas automáticas ni pociones automáticas por ahora; todo lote se corta al salir una pelea y 🏹 Cazar no va en lote. true las devuelve
+auto_fight:                  # [ES] D-353 (0.64, provisional): se reactivan las opciones de D-114; D-258 conserva su historia. Sin cambiar números.
+  enabled: true              # [ES] Las peleas automáticas, pociones automáticas y caza en lote vuelven; cada héroe sin elección guardada empieza ✋ Manual.
   defaults: {fights: manual, retreat: 30, potions: true}   # [ES] lo que tiene cada héroe hasta que lo cambia (también los guardados antes): ✋ Manual (el lote se corta y peleas tú), retirarse con menos de 30 % de vida (D-119, entrevista E-02; antes 50), sí usar pociones
   retreat_choices: [30, 50, 70]   # [ES] 🩹 Retirarse con menos de: el botón va pasando por estos % de vida. Al terminar una pelea automática por debajo, el lote se corta; si una pelea sale con la vida ya por debajo, el héroe no pelea solo y la pelea te espera
   max_rounds: 60             # [ES] una pelea automática que no termina en 60 rondas se deja (sin premio ni castigo); el simulador juega 60 (120 contra el Guardián)

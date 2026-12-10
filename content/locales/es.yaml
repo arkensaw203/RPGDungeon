@@ -1253,7 +1253,7 @@ menu:
   options: "⚙️ Opciones"           # [ES] D-114: último botón del menú de abajo (D-46 deja hasta 6; desde la 0.37 son 6, con 🛡️ Gremio)
   story: "📖 Historia"            # [ES] D-190: ya no está en el menú de abajo; queda para entender el botón de un teclado viejo (GameService.text)
 
-options:                      # [ES] D-114 (confirmada): pantalla ⚙️ Opciones (menú de abajo y /opciones): qué pasa y qué no. 4 botones como mucho. D-178: cada interruptor lleva palomita (✅ activo, ☑️ apagado)
+options:                      # [ES] D-353 (0.64, provisional): vuelve la pantalla ⚙️ Opciones completa (9 botones); D-178: interruptores con palomita
   title: "⚙️ Opciones"
   intro: "Elige qué pasa y qué no. Toca un botón para cambiarlo: queda guardado. ✅ activo · ☑️ apagado."
   check_on: "✅"                # [ES] D-178 (confirmada): palomita verde de un interruptor activo
@@ -1274,8 +1274,7 @@ options:                      # [ES] D-114 (confirmada): pantalla ⚙️ Opcione
   saved_retreat: "🩹 Listo: tu héroe se retira con menos de {pct} % de vida."
   saved_potions_on: "🧪 Listo: en las peleas automáticas usa las pociones y las vendas del cinturón."
   saved_potions_off: "🧪 Listo: en las peleas automáticas no toca el cinturón."
-  intro_short: "Toca un botón para cambiarlo: queda guardado."   # [ES] D-258 (0.33): sin peleas ni pociones automáticas; con 💬 Feedback
-  retreat_now: "🩹 Retirarse con menos de {pct} % de vida: con menos vida no empiezas a explorar, recolectar ni talar (te aviso que descanses). Si sale una pelea en un lote, el lote se corta y la peleas tú."   # [ES] D-308 (0.42)
+  retreat_now: "🩹 Retirarse con menos de {pct} % de vida: con menos vida no empiezas a explorar, recolectar ni talar (D-308), ni a cazar en lote. En una pelea automática, si tu vida queda por debajo del límite, el lote se corta; si ya está por debajo al salir la pelea, tu héroe no pelea solo y la pelea te espera."
   language_line: "🌐 Idioma: {name}."
   feedback_line: "💬 Feedback: cuéntanos un error, una idea o algo que no se entiende."
 
@@ -1743,7 +1742,7 @@ hunt:                         # [ES] D-106 (provisional): 🏹 Cazar en la zona 
   party_end_short: "No llegaron a la meta: esta vez no hay premio."
   party_end_alone: "Para el premio hacen falta al menos {n} cazadores."
   batch_button: "🏹 Cazar en lote"     # [ES] D-114: con ⚔️ Peleas automáticas (⚙️ Opciones), 🏹 Buscar presa pasa a ser esto
-  mode_manual: "✋ Cazas de a una presa: la pelea empieza enseguida y la peleas tú."   # [ES] D-258 (0.33): sin peleas automáticas no hay caza en lote
+  mode_manual: "✋ Cazas de a una presa: la pelea empieza enseguida y la peleas tú."   # [ES] En modo manual no se caza en lote; D-353 reactiva los lotes solo en automático
   mode_auto: "⚔️ Peleas automáticas: eliges cuánta energía gastar y tu héroe caza solo, presa tras presa (⚙️ Opciones)."
   batch_manual: "✋ Por ahora se caza de a una presa: la pelea empieza enseguida y la peleas tú."
   batch_low_hp: "🩹 Tu vida está por debajo del {pct} %: cúrate antes de cazar en lote (o cambia el límite en ⚙️ Opciones)."

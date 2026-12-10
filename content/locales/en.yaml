@@ -1844,8 +1844,7 @@ options:
   saved_retreat: '🩹 Done: your hero retreats below {pct}% health.'
   saved_potions_on: '🧪 Done: in auto-fights your hero uses potions and bandages from the belt.'
   saved_potions_off: '🧪 Done: in auto-fights your hero won''t touch the belt.'
-  intro_short: 'Tap a button to change it: it is saved.'
-  retreat_now: '🩹 Retreat below {pct}% health: with less health you don''t start exploring, gathering or chopping wood (I''ll tell you to rest). If a fight comes up in a batch, the batch stops and you fight it.'
+  retreat_now: '🩹 Retreat below {pct}% health: with less health you cannot start exploring, gathering or chopping wood (D-308), or a hunting batch. In an auto-fight, if your health drops below the limit, the batch stops; if it is already below when a fight comes up, your hero will not fight alone and the fight waits for you.'
   language_line: '🌐 Language: {name}.'
   feedback_line: '💬 Feedback: tell us about a bug, an idea or something that is unclear.'
 feedback:

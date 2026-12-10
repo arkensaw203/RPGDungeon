@@ -6,8 +6,8 @@ zona no se explora ni se recolecta (con aviso y sin gastar energía; un lote que
 vuelta). La guarnición se comparte: cada pelea vence a uno para todos y el jefe es élite. Al caer el jefe, el cofre es de
 quien lo termina y cada uno que peleó gana su parte, una sola vez. Las peleas automáticas nunca pelean un campamento
 (D-114). Infiltrarse pide rango 30, cuesta energía, revela la guarnición y el cofre, y si te descubren empieza una pelea.
-Explorar sube el oficio, su beneficio suma puntos y el mapa muestra los campamentos según el rango. Ninguna pantalla pasa de
-4 botones (6 en combate), ningún texto falta y los guardados de antes cargan.
+Explorar sube el oficio, su beneficio suma puntos y el mapa muestra los campamentos según el rango. Estas pantallas no pasan de
+4 botones (6 en combate); ⚙️ Opciones tiene 9 desde D-353. Ningún texto falta y los guardados de antes cargan.
 """
 
 from collections import deque
@@ -258,7 +258,7 @@ def test_camps_come_back_somewhere_else_the_next_day(service, clock):
 def test_automatic_fights_never_fight_an_enemy_camp(service, auto_fights_on):
     at_camp(service)
     hero = service._load("test:1")
-    hero.options["fights"] = "auto"          # D-258: the button left; the code stays (fixture auto_fights_on)
+    hero.options["fights"] = "auto"          # D-114: auto-fights still never handle enemy-camp fights
     service._save(hero)
     assert service._load("test:1").options["fights"] == "auto"
     service.act("test:1", "assault")

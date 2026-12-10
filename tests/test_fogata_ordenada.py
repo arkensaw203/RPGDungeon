@@ -1,5 +1,5 @@
 """The bonfire tidied up (0.33): one mission a day per character, a trader that buys and sells, an inn that takes its
-time, ⚙️ Opciones without automatic fights and with 💬 Feedback, the journal that goes back where it was opened, and
+time, ⚙️ Opciones with automatic fights and potions restored in 0.64, the journal that goes back where it was opened, and
 the daily player report for the team (D-258, D-259, D-260).
 
 [ES] Pruebas del orden de la fogata (pedido del dueño, 17-oct-2026):
@@ -7,7 +7,7 @@ the daily player report for the team (D-258, D-259, D-260).
   cobra en el Claro o en tu propio campamento (la fogata no se controla); el de cocina de Marta solo con 🍲 Cocina.
 - 🛒 Mercader con 🛒 Comprar y 💱 Vender; vender todo de una cosa con su código (/v02).
 - 🛏️ Posada que tarda según la vida que falta (de 0 a llena en 1 hora).
-- ⚙️ Opciones: sin ⚔️ Peleas automáticas ni 🧪 Pociones; 🩹 Retirarse, 🌐 Idioma, 💬 Feedback, ❓ Dudas (D-297) y ↩️ Volver; el mensaje de
+- ⚙️ Opciones: ⚔️ Peleas automáticas, 🩹 Retirarse, 🧪 Pociones, 🌐 Idioma, 🕐 Zona horaria, 💬 Feedback, ❓ Dudas, 💀 Muerte permanente y ↩️ Volver (D-353); el mensaje de
   feedback se guarda y sale una sola vez para el chat de informes.
 - 📔 Diario: ↩️ Volver va al campamento si lo abriste desde 📜 Tablón, y al héroe si lo abriste desde 👤 Héroe.
 - El informe de jugadores (adapters/reports.py): desde D-341, cada 3 horas, con el nombre y la cuenta de cada jugador (el
@@ -144,15 +144,17 @@ def test_the_inn_takes_time_by_the_life_you_lack(service):
     assert service._load("test:1").activity["kind"] == "rest" and view.notice
 
 
-def test_options_without_automatic_fights_and_with_feedback(service):
+def test_options_with_automatic_fights_and_feedback(service):
     make_hero(service)
     view = service.act("test:1", "options")
-    assert ids(view) == ["opt:retreat", "lang", "tz", "fb", "dudas@options", "oath", "home"]   # D-297: ❓; D-334 (0.58): 🕐; D-336 (0.60): 💀
-    assert "Peleas automáticas" not in body(view) and "Pociones" not in body(view)
+    assert ids(view) == ["opt:fights", "opt:retreat", "opt:potions", "lang", "tz", "fb", "dudas@options", "oath", "home"]
+    assert view.layout == [2, 2, 2, 2, 1]
+    assert "Peleas automáticas: apagadas" in body(view) and "Pociones en peleas automáticas" in body(view)
     hero = service._load("test:1")
-    hero.options["fights"] = "auto"                                                # an old choice no longer turns them on
+    hero.options["fights"] = "auto"                                                # a previously saved choice is preserved
     service._save(hero)
-    assert not service._auto_on(service._load("test:1"))
+    view = service.act("test:1", "options")
+    assert service._auto_on(service._load("test:1")) and "tu héroe pelea solo" in body(view)
     ask = service.act("test:1", "fb")
     assert ask.kind == "feedback" and ask.expects_text
     thanks = service.text("test:1", "No encuentro dónde vender")

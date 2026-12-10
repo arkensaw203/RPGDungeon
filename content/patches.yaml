@@ -1260,3 +1260,22 @@ v0_63_1:
     - "🛠️ If you tapped a button while the game was restarting, it no longer gets stuck."
     - "⚡ When exploring, gathering, chopping or fishing you can now spend ⚡ 1, one round at a time. In a hunting batch, ⚡ 2 is a single prey."
     - "🆕 A piece of armour that went on by itself when it dropped no longer stays marked 🆕 forever: you see it in 🛡️ Gear and it stops being new."
+
+v0_64:
+  version: "0.64"
+  title: "⚔️ Lost Realms 0.64: vuelven las peleas automáticas, las pociones y la caza en lote"
+  title_en: "⚔️ Lost Realms 0.64: auto-fights, potions and hunting batches return"
+  notes:
+    - "⚔️ En ⚙️ Opciones vuelven las peleas automáticas para los lotes: tu héroe pelea solo y el lote sigue si gana."
+    - "🧪 También puedes elegir si usa pociones y vendas del cinturón en las peleas automáticas."
+    - "🏹 Con peleas automáticas, 🏹 Buscar presa pasa a 🏹 Cazar en lote; en ✋ Manual sigues cazando una presa a la vez."
+    - "✋ Si nunca tocaste ⚙️ Opciones, sigues en Manual, con retirada bajo 30 % y pociones activadas."
+    - "💾 Se conservan tus elecciones guardadas: quienes ya habían elegido peleas automáticas vuelven a tenerlas activas."
+    - "⚖️ No cambiamos las cifras de combate, retirada ni caza en lote.Pero cada tanda sabe a 16 minutos, lo cual es un poco largo XD"
+  notes_en:
+    - "⚔️ Auto-fights return for batches in ⚙️ Options: your hero fights alone and the batch goes on if they win."
+    - "🧪 You can also choose whether they use potions and bandages from the belt in auto-fights."
+    - "🏹 With auto-fights on, 🏹 Hunt prey becomes 🏹 Hunt in batches; in ✋ Manual you still hunt one prey at a time."
+    - "✋ If you never changed ⚙️ Options, you stay on Manual, retreating below 30% health with potions on."
+    - "💾 Your saved choices are preserved: auto-fight choices made before are active again."
+    - "⚖️ Combat, retreat and hunting-batch numbers have not changed.But each batch takes like 16 minutes,which is a lttle long XD"

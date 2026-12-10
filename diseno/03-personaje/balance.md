@@ -607,7 +607,7 @@ Sin puntos ni equipo de su nivel, el jefe es casi imposible desde la zona 5 (10 
 
 | Número | Valor | Por qué |
 |---|---|---|
-| Opciones por defecto (`auto_fight.defaults`) | ✋ Manual, 50 %, pociones sí | Nada cambia para quien no toca ⚙️ Opciones (también los héroes de antes) |
+| Opciones por defecto (`auto_fight.defaults`) | ✋ Manual, 30 %, pociones sí | Nada cambia para quien no toca ⚙️ Opciones (también los héroes de antes); elección preservada |
 | 🩹 Retirarse con menos de (`auto_fight.retreat_choices`) | 30, 50 o 70 % de vida | Tres escalones fáciles de entender: arriesgado, normal, prudente |
 | Tope de rondas (`auto_fight.max_rounds`) | 60, y la pelea se deja sin premio ni castigo | El mismo tope que el simulador; ninguna pelea medida llega ahí, es solo para que siempre termine |
 | Forma de jugar (`auto_fight.policy`) | curar < 45 % · poción < 35 % · venda < 30 % · golpe grande > 1,5 · 🌀 Esquivar ≥ 2 · curación lenta < 80 % · curar al final < 60 % · rematar con 3 combos | Los mismos de `tools/sim.py` desde D-79 (movidos, no cambiados) |
@@ -633,7 +633,7 @@ Sin puntos ni equipo de su nivel, el jefe es casi imposible desde la zona 5 (10 
 
 **Cuenta rápida.** Pelear solo da lo mismo que pelear a mano (mismas reglas, sorteo y final), así que la experiencia por ⚡ de cada camino (D-108) no cambia. Lo que cambia es el ritmo con el chat cerrado: con 50 %, un lote largo se corta pronto porque cada pelea quita cerca de un tercio de la vida y la vida tarda 4 horas en volver. Cazar en lote a 16 min por presa y 2 ⚡ (40 ⚡ = 20 presas = 5 h 20 min) no sube la experiencia por día: la energía sigue siendo el tope.
 
-**Lo que queda por mirar:** si 50 % por defecto corta los lotes demasiado pronto para el que sale y vuelve (con 30 % casi todo el lote se juega y las derrotas siguen bajo 1 %: si los jugadores se quejan de lotes cortos, bajar el valor por defecto a 30 %); si las peleas automáticas hacen que nadie juegue a mano (medir en la beta qué porcentaje elige ⚔️ Automática); y si 16 minutos por presa es mucho o poco frente a cazar a mano.
+**Lo que queda por mirar:** si las peleas automáticas hacen que nadie juegue a mano (medir en la beta qué porcentaje elige ⚔️ Automática); y si 16 minutos por presa es mucho o poco frente a cazar a mano.
 
 ### Octubre de 2026: pasada de balance de clases y roles (D-110)
 
@@ -1012,7 +1012,7 @@ El jefe de la chica se gana como el de un 👹 campamento enemigo (85-97 %), con
 | Pasos de 🔗 Moverte (`travel.walk_max`) | — (no existía) | 50 | D-244 (0.33): "hasta 50 sin problema". Moverse no gasta energía, así que 50 pasos son unos 50 minutos de viaje |
 | Aprender un oficio (`professions.learn_price`) | — (se aprendía haciéndolo, D-57) | 🥉20 por oficio; gratis si ya lo practicabas | D-257 (0.33): la regla es del dueño; el número, de Claude (P-231) |
 | Posada: rapidez (`inn.speed`) y mínimo (`inn.min_minutes`) | 5 minutos fijos (`inn.minutes`) | 4 veces más rápido que sola (de 0 a llena en 60 min), mínimo 5 min | D-259 (0.33): "no te lo puede llenar en 5 minutos". El 🛏️ Refugio del campamento usa la misma cuenta |
-| Peleas automáticas (`auto_fight.enabled`) | sí (D-114) | no | D-258 (0.33): el dueño las quitó por ahora, con las pociones automáticas |
+| Peleas automáticas (`auto_fight.enabled`) | sí (D-114) | **sí** | D-258 las apagó en 0.33; D-353 las reactiva en 0.64. No cambian los números de combate ni de cacería |
 | Largo del 💬 Feedback (`feedback.max_chars`) | — | 1.000 caracteres | D-258 (0.33) |
 | 🕳️ Mazmorra chica | Se entraba con 2 ⚡ y se cobraba pelea por pelea | Pide de entrada la energía de todas las peleas que faltan hoy (10 ⚡ al empezar); se cobra igual, pelea por pelea | D-196: nadie queda a medias |
 | 🌀 Mazmorra profunda | Cada pelea pedía 2 ⚡ (4 la primera, con la entrada) | Cada piso pide de entrada todas sus peleas (4 si tiene 2 peleas; 4 el piso 1 con la entrada) | D-196: el piso es la acción |

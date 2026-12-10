@@ -1,9 +1,9 @@
-"""Press every button reachable from the main screens: no crash, no missing text, at most 4 inline buttons (6 in combat,
-8 in the hubs).
+"""Press every button reachable from the main screens: no crash, no missing text, at most 4 standard inline buttons (6 in
+combat, 8 in the hubs; ⚙️ Options and ❓ Help are exceptions).
 
 [ES] Prueba que todos los botones funcionen: recorre las pantallas pulsando cada botón (D-66). Tope de botones: 4 (D-75),
-6 en combate (D-46), hasta 8 de 2 en 2 en los centros de 🏕️ Campamento y 👤 Héroe y en ❓ Dudas (D-192, E-132: HUB_KINDS) y
-uno más en ❓ Dudas (9, con 📚 Guías) y en ⚙️ Opciones (5, con ❓ Dudas) porque lo pidió el dueño (D-297: button_cap), y
+6 en combate (D-46), hasta 8 de 2 en 2 en los centros de 🏕️ Campamento y 👤 Héroe (D-192, E-132: HUB_KINDS), 9 en ❓ Dudas
+(📚 Guías, D-297) y en ⚙️ Opciones (D-353), y
 las filas de cantidades de D-189. D-244 (0.33): 📍 Zona trae 5 botones ([2, 2, 1]) y 🔗 Moverte sus flechas en una fila y
 ❌ Cancelar y ✅ Terminar juntos al final ([4, 2] o [4, 1, 2]). D-314 (0.42): 🧭 Explorar con 🪓 Talar trae 5 botones en
 [1, 2, 2] (button_cap "explore_menu").
