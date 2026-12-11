@@ -7,6 +7,9 @@
 common:
   use_buttons: Use the buttons below.
   decimal_sep: .
+admin:
+  sync_denied: ⛔ You don't have permission to synchronize energy.
+  sync_done: '✅ Energy synchronized: {changed} heroes updated, {same} already current (base {base}, cap {cap}).'
 language:
   name: 🇬🇧 English
   title: 🌐 Language

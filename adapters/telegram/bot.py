@@ -116,12 +116,15 @@ def account_of(user_id: int) -> str:
 def build_service() -> GameService:
     """Create the engine from environment variables. [ES] Qué hace: arranca el motor con la configuración del entorno. La llaman: main. Si cambia, afecta: el arranque."""
     seed = os.environ.get("RPG_WORLD_SEED")
+    raw_admins = os.environ.get("RPG_ADMIN_ACCOUNTS", "")
+    admins = {"tg:914974014"} | {part.strip() for part in raw_admins.split(",") if part.strip()}
     return GameService(
         load_content(),
         SqliteStore(os.environ.get("RPG_DB_PATH", "data/lostrealms.sqlite3")),
         SystemClock(),
         world_seed=int(seed) if seed else None,
         time_scale=float(os.environ.get("RPG_TIME_SCALE", "1.0")),
+        admin_accounts=admins,
     )
 
 
