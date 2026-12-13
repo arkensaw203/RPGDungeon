@@ -925,6 +925,7 @@ COMMANDS.update({"/mochilas": "pbags", "/backpacks": "pbags"})      # D-338, D-3
 COMMANDS.update({"/vender": "sellv", "/sell": "sellv"})            # D-346, D-347 (0.63): 💱 Vender from anywhere (sell_tiers.py)
 COMMANDS.update({"/encargados": "staff", "/managers": "staff", "/permisos": "staff", "/permissions": "staff",   # D-346, D-347 (0.63):
                  "/permiso": "staff", "/permission": "staff"})             # 👔 Encargados, only the founder (permissions.py)
+COMMANDS.update({"/sincroenergia": "syncenergy", "/syncenergy": "syncenergy"})
 # D-250: typed commands that carry words after them ("/greet Bram", "/help energy"): the English word -> the one the
 # handlers read. [ES] Los atajos con texto detrás: la palabra en inglés se cambia por la española antes de atenderlos.
 TYPED_ALIASES = {"/greet": "/saludar", "/toast": "/brindar", "/journal": "/diario", "/help": "/dudas", "/faq": "/dudas"}
@@ -1105,12 +1106,14 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
     """
 
     def __init__(self, content: Content, store: Store, clock: Clock, world_seed: int | None = None,
-                 time_scale: float = 1.0, bus: EventBus | None = None) -> None:
+                 time_scale: float = 1.0, bus: EventBus | None = None,
+                 admin_accounts: set[str] | None = None) -> None:
         self.content = content
         self.store = store
         self.clock = clock
         self.time_scale = max(0.0001, time_scale)
         self.bus = bus or EventBus()
+        self.admin_accounts = frozenset(admin_accounts or ())
         self.texts = Texts(content.texts, catalogs=content.locales or {})       # D-250: one catalog per language
         meta = store.get("meta", "world") or {}
         epoch = int(content.balance.get("world", {}).get("epoch", 1))
@@ -1326,6 +1329,12 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
     def act(self, account_id: str, action_id: str) -> View:
         """Handle a button press. [ES] Qué hace: ejecuta la acción de un botón. La llaman: los clientes. Si cambia, afecta: todos los botones."""
         hero = self._load(account_id)
+        if action_id == "syncenergy" and not self._is_admin(account_id):
+            view = self._hero_view(hero) if hero is not None else self._creation_view(account_id)
+            view.notice = self.texts.t("admin.sync_denied")
+            return view
+        if action_id == "syncenergy" and hero is None:
+            return self._sync_energy_max_all(None, account_id)
         if action_id == "lang" or action_id.startswith("lang:"):     # D-250: 🌐 before or after creating the hero
             return self._language_action(account_id, action_id, hero)
         if action_id == HALL_ACTION:                    # D-336: 🪦 Salón de los caídos, also with no hero (right after the fall)
@@ -1371,7 +1380,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return view
         combat = self.store.get("combat", hero.id)
         if combat is not None:
-            view = self._combat_action(hero, combat, action_id)
+            view = (self._sync_energy_max_all(hero) if action_id == "syncenergy"
+                    else self._combat_action(hero, combat, action_id))
         else:
             guided = self._guide_before(hero, action_id)    # D-193: 🧭 a step done with this button (before the screen is
             view = self._idle_action(hero, action_id)       # built, so its "🧭 Ahora:" line is already the next step)
@@ -1691,6 +1701,40 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         self._grant_book_gifts(hero)                        # D-328 (0.52): the books the refining, ⚗️ and 🩺 did not ask before
         self._scroll_sync(hero)                             # D-326: the backpack counts the 🗺️ scrolls of Hero.map_scrolls
         return hero
+
+    def _is_admin(self, account_id: str) -> bool:
+        return account_id in self.admin_accounts
+
+    def _sync_energy_max_all(self, hero: Hero | None, account_id: str | None = None) -> View:
+        account_id = hero.id if hero is not None else account_id
+        if account_id is None:
+            raise ValueError("account_id is required when syncing energy without a hero")
+        if not self._is_admin(account_id):
+            view = self._hero_view(hero) if hero is not None else self._creation_view(account_id)
+            view.notice = self.texts.t("admin.sync_denied")
+            return view
+
+        base = int(self.content.balance["energy"]["max"])
+        cap = base * int(self.content.balance["invite"]["cap_factor"])
+        changed = same = 0
+        for stored_account, data in list(self.store.items("hero")):
+            invites = max(0, int(data.get("invites") or 0))
+            target = min(cap, base + invites)
+            old = int(data.get("energy_max") or base)
+            if old != target:
+                data["energy_max"] = target
+                self.store.put("hero", stored_account, data)
+                changed += 1
+            else:
+                same += 1
+
+        if hero is not None:
+            hero.energy_max = min(cap, base + max(0, hero.invites))
+            view = self._hero_view(hero)
+        else:
+            view = self._creation_view(account_id)
+        view.notice = self.texts.t("admin.sync_done", changed=changed, same=same, base=base, cap=cap)
+        return view
 
     def _energy_max(self, hero: Hero) -> int:
         return hero.energy_max or self.content.balance["energy"]["max"]
@@ -2487,6 +2531,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
 
     def _idle_action(self, hero: Hero, action_id: str) -> View:
         t = self.texts
+        if action_id == "syncenergy":
+            return self._sync_energy_max_all(hero)
         if action_id == "map":
             return self._map_view(hero)
         if action_id == "zmap":                         # D-268: the map from 📍 Zona or the trip goes back there
