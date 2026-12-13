@@ -51,10 +51,10 @@ chain:                       # [ES] 0.31 (D-225 a D-232): el combate en cadena d
   no_threat: []              # [ES] pendiente 2 del parche: ids de habilidades de DPS que no generan agro (el agro solo cuenta en grupo, que todavía no existe)
 
 travel:
-  first_minutes: 1           # [ES] D-197 (confirmada): 1 minuto real por cuadro (10 cuadros = 10 minutos). Antes (D-78) 2 minutos las 2 primeras zonas
+  first_minutes: 0.5           # [ES] D-197 (confirmada): 1 minuto real por cuadro (10 cuadros = 10 minutos). Antes (D-78) 2 minutos las 2 primeras zonas
   steps_per_minute: 0        # [ES] D-197: 0 = cada zona tarda lo mismo, lejos o cerca. Con un número N, cada N zonas más lejos del Claro o de tu campamento sumaría 1 minuto (D-78 usaba 2: 2, 2, 3, 3, 4...)
-  max_minutes: 20            # [ES] tope por zona si steps_per_minute vuelve a sumar minutos (con 0 no influye)
-  walk_max: 50               # [ES] D-244 (0.33, confirmada): pasos que se pueden sumar en 🔗 Moverte ("hasta 50 sin problema")
+  max_minutes: 10            # [ES] tope por zona si steps_per_minute vuelve a sumar minutos (con 0 no influye)
+  walk_max: 25               # [ES] D-244 (0.33, confirmada): pasos que se pueden sumar en 🔗 Moverte ("hasta 50 sin problema")
   level_per_lejania: 0.9     # [ES] nivel de la zona = 1 + Lejanía × esto
 
 energy:                      # [ES] energía para toda acción fuera del combate (D-65, D-78)
@@ -150,7 +150,7 @@ enemy_camps:                # [ES] D-112 (confirmada): 👹 campamentos enemigos
   level_bonus: 1             # [ES] la guarnición es del nivel de la zona + 1 (§6.2 de supervivencia: nunca más de + 2)
   chief_hp_mult: 1.8         # [ES] el jefe es el más fuerte del bioma, con 80 % más de vida...
   chief_attack_mult: 1.2     # [ES] ...y 20 % más de ataque: una versión élite, solo en esa pelea (la Noche de prueba usa 2,0 y 1,3, pensada para varios)
-  fight_energy: 2            # [ES] cada pelea del asalto cuesta 2 ⚡, como una presa (D-108): ~22 de experiencia por ⚡ con el nivel + 1, y el cofre una vez por campamento. Nunca es automática (D-114)
+  fight_energy: 1            # [ES] cada pelea del asalto cuesta 1 ⚡, como una presa (D-108): ~22 de experiencia por ⚡ con el nivel + 1, y el cofre una vez por campamento. Nunca es automática (D-114)
   chest:                     # [ES] el cofre del que termina al jefe
     coins_per_level: 25      # [ES] monedas = nivel del campamento × 25 🥉 (nivel 4: 1 🥈; unas 15 peleas comunes)
     materials: [3, 5]        # [ES] unidades de los materiales que tiene la zona (según su peso)
@@ -181,16 +181,16 @@ dungeons:                    # [ES] D-164, D-170, D-171 (confirmadas): mazmorras
   map_lines: 3               # [ES] cuántas entradas lista el 🗺️ Mapa debajo de los cuadritos (las más cercanas). D-223 (0.30.2): sin uso, el mapa no lista nada; queda hasta E-207
   small:                     # [ES] 🕳️ mazmorra chica (como los delves de Elder Scrolls Online): estructura fija, recompensa modesta
     rooms: 4                 # [ES] 4 salas y el jefe: 5 peleas, siempre las mismas cantidades (D-164)
-    fight_energy: 2          # [ES] cada pelea cuesta 2 ⚡, como una presa o un asalto (D-108): 10 ⚡ toda la mazmorra. Nunca es automática (D-114)
+    fight_energy: 1          # [ES] cada pelea cuesta 1 ⚡, como una presa o un asalto (D-108): 10 ⚡ toda la mazmorra. Nunca es automática (D-114)
     boss_hp_mult: 1.8        # [ES] el jefe: el más fuerte de la familia de hoy en ese nivel, con 80 % más de vida...
     boss_attack_mult: 1.2    # [ES] ...y 20 % más de ataque (como el jefe de un campamento enemigo)
     chest:                   # [ES] el cofre del jefe, una vez por mazmorra y día. Sin experiencia extra: la experiencia es la de las peleas (D-118)
-      coin_fights: 1.5       # [ES] monedas de 1,5 peleas comunes de su nivel (nivel 4: 8 🥉; nivel 40: 29 🥉)
-      materials: [1, 3]      # [ES] de 1 a 3 materiales de la familia de hoy (content/dungeons.yaml; D-165: también de otros oficios)
-      gear_chance: 0.2       # [ES] 20 % de una pieza de equipo de su nivel de CUALQUIER clase y tipo (D-165: para vender a quien la use); nunca equipo de artesano
+      coin_fights: 1.75      # [ES] monedas de 1.75 peleas comunes de su nivel (nivel 4: 8 🥉; nivel 40: 29 🥉)
+      materials: [2, 5]      # [ES] de 2 a 5 materiales de la familia de hoy (content/dungeons.yaml; D-165: también de otros oficios)
+      gear_chance: 0.35      # [ES] 35 % de una pieza de equipo de su nivel de CUALQUIER clase y tipo (D-165: para vender a quien la use); nunca equipo de artesano
   deep:                      # [ES] 🌀 mazmorra profunda (como el Deep Dungeon de Final Fantasy XIV): pisos hacia abajo hasta donde aguantes. Son pisos de la mazmorra, no del mundo (D-58 sigue)
-    enter_energy: 2          # [ES] entrar (una bajada nueva) cuesta 2 ⚡ además de la primera pelea
-    fight_energy: 2          # [ES] cada pelea cuesta 2 ⚡, como en la chica
+    enter_energy: 1          # [ES] entrar (una bajada nueva) cuesta 1 ⚡ además de la primera pelea
+    fight_energy: 1          # [ES] cada pelea cuesta 1 ⚡, como en la chica
     two_fights_chance: 0.35  # [ES] desde el piso 2, cada piso tiene 1 pelea o, con esta probabilidad, 2 (sale del día: igual para todos)
     level_per_floor: 1       # [ES] cada piso más abajo, los enemigos suben 1 nivel...
     hp_per_floor: 0.05       # [ES] ...y tienen 5 % más de vida...
@@ -201,7 +201,7 @@ dungeons:                    # [ES] D-164, D-170, D-171 (confirmadas): mazmorras
     pot:                     # [ES] la bolsa de la bajada: se llena piso a piso y se cobra al salir
       coin_fights: 0.5       # [ES] cada piso despejado suma monedas de media pelea común de su nivel
       materials: 1           # [ES] y 1 material de la familia de hoy
-      gear_chance: 0.3       # [ES] cada piso de jefe: 30 % de una pieza de cualquier clase y tipo (D-165)
+      gear_chance: 1.0       # [ES] cada piso de jefe: 100 % de una pieza de cualquier clase y tipo (D-165)
     defeat_keep: 0.5         # [ES] si caes o huyes en una pelea, la bajada termina y te quedas con la mitad de la bolsa (lo que ganaste en cada pelea es tuyo igual). 🚪 Salir con lo ganado entre pelea y pelea se la lleva entera
     top_listed: 3            # [ES] cuántos muestra la lista 🏆 del día de cada mazmorra profunda
 
@@ -379,7 +379,7 @@ hunt:                        # [ES] D-106 (provisional): 🏹 Cazar en la zona (
     min_hunters: 2           # [ES] el premio del final pide al menos 2 cazadores: una partida de uno solo no lo da
     reward: {xp: 40, gold: 20}   # [ES] si juntan la meta, cada cazador con al menos 1 presa gana 40 de experiencia y 20 🥉 (chico: como una presa más)
   batch: [2, 4, 10, 20, 40]  # [ES] D-114: con ⚔️ Peleas automáticas (⚙️ Opciones), cuánta energía gastar cazando en lote (más "todo"); cada presa cuesta hunt.energy, así 4 = 2 presas y 40 = 20. D-351 (0.63.1): el 2 = una sola presa (un 1 no alcanzaría para ninguna)
-  batch_minutes: 16          # [ES] D-114: cuánto tarda cada presa del lote (8 min por ⚡, como recolectar). Cazar de a una presa, a mano, sigue siendo enseguida
+  batch_minutes: 4          # [ES] D-114: cuánto tarda cada presa del lote (8 min por ⚡, como recolectar). Cazar de a una presa, a mano, sigue siendo enseguida
 
 settlement:                  # [ES] D-98: el Claro es el campamento base y NO crece. La etapa guardada queda fija (decide la posada y las zonas del Claro); "needs" ya no se usa y queda solo como historia. No borrar: los ids de etapa son estables
   stages:                    # [ES] lo que pide cada etapa para subir a la siguiente
@@ -833,8 +833,8 @@ recipe_tiers:                # [ES] D-306 (confirmada, E-221 y E-222; en el jueg
         - anchor: festin               # [ES] rango 75, 27
         - anchor: banquete             # [ES] rango 100, 45
 
-auto_fight:                  # [ES] D-258 (0.33): apagadas por ahora (enabled: false). D-114 (confirmada): ⚙️ Opciones de cada jugador y peleas automáticas en los lotes (mapa-infinito-y-viaje.md §1.12.1). Números propuestos por Claude: se ajustan en la beta
-  enabled: false             # [ES] D-258 (0.33, pedido del dueño): sin peleas automáticas ni pociones automáticas por ahora; todo lote se corta al salir una pelea y 🏹 Cazar no va en lote. true las devuelve
+auto_fight:                  # [ES] D-353 (0.64, provisional): se reactivan las opciones de D-114; D-258 conserva su historia. Sin cambiar números.
+  enabled: true              # [ES] Las peleas automáticas, pociones automáticas y caza en lote vuelven; cada héroe sin elección guardada empieza ✋ Manual.
   defaults: {fights: manual, retreat: 30, potions: true}   # [ES] lo que tiene cada héroe hasta que lo cambia (también los guardados antes): ✋ Manual (el lote se corta y peleas tú), retirarse con menos de 30 % de vida (D-119, entrevista E-02; antes 50), sí usar pociones
   retreat_choices: [30, 50, 70]   # [ES] 🩹 Retirarse con menos de: el botón va pasando por estos % de vida. Al terminar una pelea automática por debajo, el lote se corta; si una pelea sale con la vida ya por debajo, el héroe no pelea solo y la pelea te espera
   max_rounds: 60             # [ES] una pelea automática que no termina en 60 rondas se deja (sin premio ni castigo); el simulador juega 60 (120 contra el Guardián)
