@@ -6,7 +6,7 @@ nunca a tu propia zona; cuesta 2 ⚡, da experiencia de Explorador, de héroe y 
 profunda), la guarnición y el jefe de un campamento enemigo, sin su cofre y sin gastar la infiltración. Lo reconocido queda en la
 lista de 🔭 Reconocer y en las rutas de 📍 Zona (D-223: el 🗺️ Mapa ya no lo dibuja). 🥷 Sigilo crece parejo con el rango (25 %
 al 100, más la 🕵️ Infiltrado, con tope), evita peleas al azar al explorar con ✋ Manual y en la emboscada del viaje, y nunca
-en lotes automáticos, cacerías, asaltos, mazmorras, oleadas ni el Guardián. Los héroes de antes cargan, ninguna pantalla pasa de 4 botones y ningún texto falta.
+en lotes automáticos, cacerías, asaltos, mazmorras, oleadas ni el Guardián. Los héroes de antes cargan; las pantallas de reconocimiento no pasan de 4 botones (⚙️ Opciones tiene 9 desde D-353) y ningún texto falta.
 """
 
 import re
@@ -303,7 +303,7 @@ def test_without_stealth_the_fight_comes(service, clock, monkeypatch):
     assert service.store.get("combat", "test:1") is not None
 
 
-def test_automatic_batches_are_unaffected(service, clock, monkeypatch, auto_fights_on):     # D-258: off in the game
+def test_automatic_batches_are_unaffected(service, clock, monkeypatch, auto_fights_on):
     hero, _ = explore_round(service, clock, monkeypatch, 1.0, auto=True)
     assert hero.kills >= 1                                                          # it fought: stealth stayed out
     assert not (hero.activity or {}).get("sneaked")
