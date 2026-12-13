@@ -497,7 +497,7 @@ Si cambias esto, revisa:
       _guidebook_page_view; llevan "guidebook" para no pisar los _guide_* del 🧭 camino guiado, GuideMixin); botones
       "guides", "guides:<categoría>[:<página>]" y "guide:<id>" (DUDAS_ACTIONS, por _dudas_action; "guide" solo sigue siendo
       el camino guiado); "dudas@options" (❓ Dudas en ⚙️ Opciones, DUDAS_ORIGINS, _dudas_back); EXTRA_BUTTON_KINDS y
-      button_cap (❓ Dudas 9 botones y ⚙️ Opciones 5, porque el dueño pidió el botón extra); HUB_KINDS "guides_category".
+      button_cap (❓ Dudas 9 buttons and ⚙️ Opciones 9 desde D-353); HUB_KINDS "guides_category".
       Datos: content/guides.yaml (Content.guides); textos: content/locales/es_guias.yaml y en_guias.yaml; números de
       balance.yaml (_guidebook_values suma a _faq_values) y nombres de clase, rol y habilidad de es_clases_031.yaml (D-293).
       Pruebas: tests/test_guias.py, tests/test_options.py, tests/test_menus_y_dudas.py
@@ -764,7 +764,7 @@ Si cambias esto, revisa:
       sin héroe), _main_view (un héroe caído muestra _fallen_view), _save (un héroe caído se escribe en "fallen_hero", nunca
       en "hero"), _end_combat (una pelea perdida con 💀: sin monedas perdidas ni malherido; al final, _fall_forever con el
       registro de la pelea), _batch_fight (la razón "auto_fell"), _idle_action (OATH_ACTIONS), _options_view (la línea y el
-      botón 💀 Muerte permanente, con el 🕐 de la 0.58: 7 botones, EXTRA_BUTTON_KINDS "options", layout [2, 2, 2, 1]), _name_taken (el nombre de un
+      botón 💀 Muerte permanente, con el 🕐 de la 0.58: 9 botones, EXTRA_BUTTON_KINDS "options", layout [2, 2, 2, 2, 1]), _name_taken (el nombre de un
       caído de otra cuenta queda en el Salón), _create_action (_reborn_apply), _hero_view (_oath_hero_lines y la marca 💀),
       _zone_players (la marca 💀), COMMANDS (/caidos, /fallen) y _faq_values (_oath_faq_values, ❓ /d65). Números:
       balance.yaml permadeath. Textos: content/locales/es_muerte_permanente.yaml y en_muerte_permanente.yaml. Pruebas:
@@ -925,7 +925,6 @@ COMMANDS.update({"/mochilas": "pbags", "/backpacks": "pbags"})      # D-338, D-3
 COMMANDS.update({"/vender": "sellv", "/sell": "sellv"})            # D-346, D-347 (0.63): 💱 Vender from anywhere (sell_tiers.py)
 COMMANDS.update({"/encargados": "staff", "/managers": "staff", "/permisos": "staff", "/permissions": "staff",   # D-346, D-347 (0.63):
                  "/permiso": "staff", "/permission": "staff"})             # 👔 Encargados, only the founder (permissions.py)
-COMMANDS.update({"/sincroenergia": "syncenergy", "/syncenergy": "syncenergy"})
 # D-250: typed commands that carry words after them ("/greet Bram", "/help energy"): the English word -> the one the
 # handlers read. [ES] Los atajos con texto detrás: la palabra en inglés se cambia por la española antes de atenderlos.
 TYPED_ALIASES = {"/greet": "/saludar", "/toast": "/brindar", "/journal": "/diario", "/help": "/dudas", "/faq": "/dudas"}
@@ -994,9 +993,9 @@ HUB_BUTTONS = 8
 # [ES] D-297: el dueño pidió un botón extra en ❓ Dudas (📚 Guías) y en ⚙️ Opciones (❓ Dudas): por eso pasan del tope.
 # D-124 (confirmed: "cada jugador elige su zona horaria") and D-334 (0.58): ⚙️ Opciones also shows 🕐 Zona horaria: 4 + 2.
 # [ES] D-124/D-334: el dueño pidió elegir la zona horaria en ⚙️ Opciones: un botón más (6, en filas [2, 2, 1, 1]).
-# D-147 and D-336 (0.60): and 💀 Muerte permanente ("se activa en Opciones"): 4 + 3, in rows [2, 2, 2, 1].
-# [ES] D-336: con 🕐 y 💀 son 7 botones (🩹 🌐 · 🕐 💬 · ❓ 💀 · ↩️): ↩️ Volver sigue solo abajo.
-EXTRA_BUTTON_KINDS = {"dudas": HUB_BUTTONS + 1, "options": 4 + 3,
+# D-147 and D-336 (0.60): 💀 Muerte permanente. D-353 (0.64) restores ⚔️ Fights and 🧪 Potions.
+# [ES] D-353: ⚙️ Opciones has 9 buttons in [2, 2, 2, 2, 1] rows; ↩️ Volver stays alone at the bottom.
+EXTRA_BUTTON_KINDS = {"dudas": HUB_BUTTONS + 1, "options": 4 + 5,
                       "explore_menu": 4 + 2,   # D-305/D-314 (0.42): 🪓 Talar next to 🧺 Recolectar; D-306.5/D-316 (0.43): 🎣 Pescar
                       "trainer": 4 + 2,        # D-306.1/D-316 (0.43): 🎖️ Títulos when a title waits; D-306/D-315 (0.44): 📚 Libros de recetas
                       "market_cats": HUB_BUTTONS + 2,   # D-326 (0.50): 🛍️ Comprar has an 8th category, 🗺️ Mapas; D-339 (0.62): a 9th, 🎒 Mochilas
@@ -1052,13 +1051,13 @@ RESOURCE_CODE_RE = re.compile(r"^/(\d{1,3})(@\w+)?$")   # D-243: /07 = what the 
 def button_cap(kind: str) -> int:
     """How many buttons a screen of this kind may show (amount pickers with a layout follow their own rows, D-189).
 
-    6 in combat (D-46), HUB_BUTTONS in the hubs (D-192, E-132: HUB_KINDS), 4 anywhere else (D-75), and one more on
-    ❓ Dudas and ⚙️ Opciones (D-297: EXTRA_BUTTON_KINDS).
+    6 in combat (D-46), HUB_BUTTONS in the hubs (D-192, E-132: HUB_KINDS), 4 anywhere else (D-75), and the explicitly
+    requested exceptions in EXTRA_BUTTON_KINDS.
 
     [ES]
     Qué hace: dice el tope de botones de una pantalla según su tipo. D-297 (20-oct-2026): el dueño pidió un botón extra en
-    ❓ Dudas (📚 Guías, 9) y en ⚙️ Opciones (❓ Dudas, 5); D-305 (0.42): el botón 🪓 Talar que pidió el dueño deja 5 en
-    🧭 Explorar (D-314); el resto sigue igual.
+    ❓ Dudas (📚 Guías, 9) y en ⚙️ Opciones (❓ Dudas); D-353 (0.64, provisional) devuelve ⚔️ Peleas y 🧪 Pociones: 9
+    botones en ⚙️ Opciones. D-305 (0.42): el botón 🪓 Talar que pidió el dueño deja 5 en 🧭 Explorar (D-314).
     La usan: las pruebas que recorren los botones (tests/test_buttons.py, test_story, test_guilds, test_camp_upgrades,
     test_oficios_campamento, test_menus_y_dudas, test_options, test_idiomas y test_guias).
     Si cambia, afecta: lo que esas pruebas dejan pasar; el motor no lo usa para recortar botones.
@@ -1106,14 +1105,12 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
     """
 
     def __init__(self, content: Content, store: Store, clock: Clock, world_seed: int | None = None,
-                 time_scale: float = 1.0, bus: EventBus | None = None,
-                 admin_accounts: set[str] | None = None) -> None:
+                 time_scale: float = 1.0, bus: EventBus | None = None) -> None:
         self.content = content
         self.store = store
         self.clock = clock
         self.time_scale = max(0.0001, time_scale)
         self.bus = bus or EventBus()
-        self.admin_accounts = frozenset(admin_accounts or ())
         self.texts = Texts(content.texts, catalogs=content.locales or {})       # D-250: one catalog per language
         meta = store.get("meta", "world") or {}
         epoch = int(content.balance.get("world", {}).get("epoch", 1))
@@ -1329,12 +1326,6 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
     def act(self, account_id: str, action_id: str) -> View:
         """Handle a button press. [ES] Qué hace: ejecuta la acción de un botón. La llaman: los clientes. Si cambia, afecta: todos los botones."""
         hero = self._load(account_id)
-        if action_id == "syncenergy" and not self._is_admin(account_id):
-            view = self._hero_view(hero) if hero is not None else self._creation_view(account_id)
-            view.notice = self.texts.t("admin.sync_denied")
-            return view
-        if action_id == "syncenergy" and hero is None:
-            return self._sync_energy_max_all(None, account_id)
         if action_id == "lang" or action_id.startswith("lang:"):     # D-250: 🌐 before or after creating the hero
             return self._language_action(account_id, action_id, hero)
         if action_id == HALL_ACTION:                    # D-336: 🪦 Salón de los caídos, also with no hero (right after the fall)
@@ -1380,8 +1371,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return view
         combat = self.store.get("combat", hero.id)
         if combat is not None:
-            view = (self._sync_energy_max_all(hero) if action_id == "syncenergy"
-                    else self._combat_action(hero, combat, action_id))
+            view = self._combat_action(hero, combat, action_id)
         else:
             guided = self._guide_before(hero, action_id)    # D-193: 🧭 a step done with this button (before the screen is
             view = self._idle_action(hero, action_id)       # built, so its "🧭 Ahora:" line is already the next step)
@@ -1701,40 +1691,6 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         self._grant_book_gifts(hero)                        # D-328 (0.52): the books the refining, ⚗️ and 🩺 did not ask before
         self._scroll_sync(hero)                             # D-326: the backpack counts the 🗺️ scrolls of Hero.map_scrolls
         return hero
-
-    def _is_admin(self, account_id: str) -> bool:
-        return account_id in self.admin_accounts
-
-    def _sync_energy_max_all(self, hero: Hero | None, account_id: str | None = None) -> View:
-        account_id = hero.id if hero is not None else account_id
-        if account_id is None:
-            raise ValueError("account_id is required when syncing energy without a hero")
-        if not self._is_admin(account_id):
-            view = self._hero_view(hero) if hero is not None else self._creation_view(account_id)
-            view.notice = self.texts.t("admin.sync_denied")
-            return view
-
-        base = int(self.content.balance["energy"]["max"])
-        cap = base * int(self.content.balance["invite"]["cap_factor"])
-        changed = same = 0
-        for stored_account, data in list(self.store.items("hero")):
-            invites = max(0, int(data.get("invites") or 0))
-            target = min(cap, base + invites)
-            old = int(data.get("energy_max") or base)
-            if old != target:
-                data["energy_max"] = target
-                self.store.put("hero", stored_account, data)
-                changed += 1
-            else:
-                same += 1
-
-        if hero is not None:
-            hero.energy_max = min(cap, base + max(0, hero.invites))
-            view = self._hero_view(hero)
-        else:
-            view = self._creation_view(account_id)
-        view.notice = self.texts.t("admin.sync_done", changed=changed, same=same, base=base, cap=cap)
-        return view
 
     def _energy_max(self, hero: Hero) -> int:
         return hero.energy_max or self.content.balance["energy"]["max"]
@@ -2531,8 +2487,6 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
 
     def _idle_action(self, hero: Hero, action_id: str) -> View:
         t = self.texts
-        if action_id == "syncenergy":
-            return self._sync_energy_max_all(hero)
         if action_id == "map":
             return self._map_view(hero)
         if action_id == "zmap":                         # D-268: the map from 📍 Zona or the trip goes back there
@@ -14992,7 +14946,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
 
         [ES]
         Qué hace: lee una opción del jugador ("fights": "manual" o "auto"; "retreat": % de vida; "potions": sí/no). Si el
-        héroe nunca la cambió (o lo guardado ya no vale), da la de balance.yaml auto_fight.defaults: ✋ Manual, 50 %, sí.
+        héroe nunca la cambió (o lo guardado ya no vale), da la de balance.yaml auto_fight.defaults: ✋ Manual, 30 %, sí.
         La llaman: todo lo de esta sección, _hunt_view, _hunt y _hunt_batch_blocker.
         Si cambia, afecta: qué pasa con las peleas de los lotes de todos los jugadores.
         """
@@ -15008,10 +14962,10 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         return value
 
     def _auto_on(self, hero: Hero) -> bool:
-        """True if the hero chose ⚔️ automatic fights in batches (D-114) and they are switched on (D-258: off since 0.33).
+        """True if auto-fights are enabled (D-114; reactivated by D-353) and the hero chose them in ⚙️ Options.
 
-        [ES] D-258 (0.33, pedido del dueño): las peleas automáticas se quitaron por ahora (balance.yaml auto_fight.enabled:
-        false). Con eso todo lote se corta al salir una pelea y 🏹 Cazar en lote no se ofrece; el código queda para volver.
+        [ES] D-353 (0.64, provisional) vuelve a activar D-114. Cada héroe conserva su elección guardada; quien nunca tocó
+        ⚙️ Opciones sigue en ✋ Manual, con 30 % de retirada y pociones activadas.
         """
         return bool(self._auto_cfg().get("enabled", True)) and self._option(hero, "fights") == "auto"
 
@@ -15021,35 +14975,41 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         return hero.hp * 100 < self._option(hero, "retreat") * max_hp
 
     def _options_view(self, hero: Hero, notice: str | None = None) -> View:
-        """⚙️ Opciones: 🩹 Retirarse, 🌐 Idioma, 🕐 Zona horaria, 💬 Feedback and ❓ Dudas, plus ↩️ Volver (D-114, D-250, D-258, D-297, D-334).
+        """⚙️ Options: fights, retreat, potions, language, time zone, feedback, help, oath and back (D-353).
 
         [ES]
-        Qué hace: la pantalla ⚙️ Opciones (menú de abajo y /opciones). D-258 (0.33, pedido del dueño): salieron ⚔️ Peleas
-        automáticas y 🧪 Pociones ("no podemos hacer pociones aún automático"); quedan 🩹 Retirarse con menos de (30 / 50 /
-        70 % de vida, auto_fight.retreat_choices), 🌐 Idioma (D-250) y 💬 Feedback (un mensaje para el equipo del juego), y
-        vuelve ↩️ Volver a 📍 Zona. Se puede abrir mientras exploras, recolectas o cazas, no en combate.
+        Qué hace: la pantalla ⚙️ Opciones (menú de abajo y /opciones). D-353 (0.64, provisional) reactiva las dos opciones
+        retiradas por D-258: ⚔️ Peleas automáticas y 🧪 Pociones. Muestra peleas, 🩹 Retirarse con menos de (30 / 50 / 70 %
+        de vida), pociones, 🌐 Idioma, 🕐 Zona horaria, 💬 Feedback, ❓ Dudas, 💀 Muerte permanente y ↩️ Volver. Se puede abrir
+        mientras exploras, recolectas o cazas, no en combate.
         D-297 (20-oct-2026, el dueño: "agrega el botón de dudas también en el botón de opción… más fácil de encontrar en
-        varios lugares"): ❓ Dudas ("dudas@options": su ↩️ Volver vuelve aquí) antes de ↩️ Volver. Son 5 botones, uno más que
-        el tope de D-75 porque lo pidió el dueño (EXTRA_BUTTON_KINDS "options"): de 2 en 2 y ↩️ solo abajo.
-        D-124 y D-334 (0.58, el dueño: "cada jugador elige su zona horaria para ver las horas"): la línea 🕐 Zona horaria (la
-        zona y la hora de ahora) y su botón, al lado de 💬 Feedback: 6 botones (EXTRA_BUTTON_KINDS "options"), en filas
-        [2, 2, 1, 1] (🩹 🌐 · 🕐 💬 · ❓ · ↩️), así ↩️ Volver sigue solo abajo.
+        varios lugares"): ❓ Dudas ("dudas@options": su ↩️ Volver vuelve aquí) antes de ↩️ Volver. D-353 suma ⚔️, 🩹 y 🧪:
+        son 9 botones en filas [2, 2, 2, 2, 1] (EXTRA_BUTTON_KINDS "options").
+        D-124 y D-334 (0.58, el dueño: "cada jugador elige su zona horaria para ver las horas"): se conserva la línea 🕐 Zona
+        horaria (la zona y la hora de ahora) y su botón.
         La llaman: el botón ⚙️ Opciones del menú fijo, /opciones, _set_option y _save_feedback.
         Si cambia, afecta: tests/test_options.py, tests/test_idiomas.py, tests/test_guias.py, tests/test_zona_horaria_y_dia.py
         y el tope de botones (button_cap "options").
-        D-147 y D-336 (0.60): la línea y el botón 💀 Muerte permanente ("oath": D-147 dice "se activa en ⚙️ Opciones"), después
-        de ❓ Dudas: con el 🕐 son 7 botones (EXTRA_BUTTON_KINDS "options"), en filas [2, 2, 2, 1] (🩹 🌐 · 🕐 💬 · ❓ 💀 · ↩️).
+        D-147 y D-336 (0.60): se conserva la línea y el botón 💀 Muerte permanente ("oath": D-147 dice "se activa en ⚙️ Opciones").
+        D-353 (0.64): orden de botones [⚔️, 🩹, 🧪, 🌐, 🕐, 💬, ❓, 💀, ↩️], en filas [2, 2, 2, 2, 1].
         También la llama ↩️ Volver de 💀 Muerte permanente; tests/test_muerte_permanente_y_regeneracion.py mira sus botones.
         """
         t = self.texts
         pct = self._option(hero, "retreat")
-        body = [t.t("options.intro_short"), "", t.t("options.retreat_now", pct=pct), t.t("options.language_line", name=t.t("language.name")),
+        body = [t.t("options.intro"), t.t("options.fights_auto" if self._auto_on(hero) else "options.fights_manual"),
+                "", t.t("options.retreat_now", pct=pct),
+                t.t("options.potions_on" if self._option(hero, "potions") else "options.potions_off"),
+                t.t("options.never_auto"), t.t("options.language_line", name=t.t("language.name")),
                 self._tz_options_line(), t.t("options.feedback_line"),      # D-334: 🕐 your zone and its time now
                 self._oath_options_line(hero)]                              # D-336: 💀 Muerte permanente
         stealth = self._stealth_chance(hero)
         if stealth > 0:                                 # D-172: 🥷 Sigilo only helps with fights by hand (and when travelling)
             body += ["", t.t("stealth.options", pct=f"{round(100 * stealth, 1):g}")]
-        actions = [Action(id="opt:retreat", label=t.t("options.retreat_button", pct=pct)),
+        actions = [Action(id="opt:fights", label=t.t("options.fights_button",
+                                                     check=t.t("options.check_on" if self._auto_on(hero) else "options.check_off"))),
+                   Action(id="opt:retreat", label=t.t("options.retreat_button", pct=pct)),
+                   Action(id="opt:potions", label=t.t("options.potions_button",
+                                                      check=t.t("options.check_on" if self._option(hero, "potions") else "options.check_off"))),
                    Action(id="lang", label=t.t("language.button", name=t.t("language.name"))),   # D-250, D-251: 🌐
                    Action(id="tz", label=t.t("tz.button")),                                       # D-124, D-334: 🕐
                    Action(id="fb", label=t.t("feedback.button")),                                 # D-258: 💬
@@ -15057,22 +15017,29 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                    Action(id="oath", label=t.t("oath.button")),                                   # D-147, D-336: 💀
                    Action(id="home", label=t.t("menu.back"))]
         return View(kind="options", title=t.t("options.title"), body=body, actions=actions, notice=notice,
-                    layout=[2, 2, 2, 1])            # D-336: 🩹 🌐 · 🕐 💬 · ❓ 💀 · ↩️ alone at the bottom
+                    layout=[2, 2, 2, 2, 1])         # D-353: ⚔️ 🩹 · 🧪 🌐 · 🕐 💬 · ❓ 💀 · ↩️
 
     def _set_option(self, hero: Hero, key: str) -> View:
-        """Change one option ("opt:retreat" cycles 30 → 50 → 70); saved now. Old "opt:fights"/"opt:potions" buttons do nothing.
+        """Toggle auto-fights or potions, or cycle the retreat threshold; save the choice immediately.
 
         [ES]
-        Qué hace: cambia una opción con su botón y la guarda en Hero.options: el % de 🩹 Retirarse va pasando por
-        auto_fight.retreat_choices. D-258: ⚔️ Peleas automáticas y 🧪 Pociones ya no se cambian (un botón viejo solo muestra
-        ⚙️ Opciones). Vuelve a ⚙️ Opciones con el aviso de lo guardado.
+        Qué hace: cambia una opción con su botón y la guarda en Hero.options: ⚔️ Peleas automáticas, 🧪 Pociones o el % de
+        🩹 Retirarse, que va pasando por auto_fight.retreat_choices. Vuelve a ⚙️ Opciones con el aviso de lo guardado.
         La llaman: los botones "opt:" de _options_view. Si cambia, afecta: lo que se guarda de cada jugador.
         """
         t = self.texts
+        if key == "fights":
+            hero.options["fights"] = "manual" if self._auto_on(hero) else "auto"
+            notice = "options.saved_manual" if hero.options["fights"] == "manual" else "options.saved_auto"
+            return self._options_view(hero, notice=t.t(notice))
         if key == "retreat":
             choices = list(self._auto_cfg()["retreat_choices"])
             hero.options["retreat"] = choices[(choices.index(self._option(hero, "retreat")) + 1) % len(choices)]
             return self._options_view(hero, notice=t.t("options.saved_retreat", pct=hero.options["retreat"]))
+        if key == "potions":
+            hero.options["potions"] = not self._option(hero, "potions")
+            notice = "options.saved_potions_on" if hero.options["potions"] else "options.saved_potions_off"
+            return self._options_view(hero, notice=t.t(notice))
         return self._options_view(hero)
 
     def _feedback_cfg(self) -> dict[str, Any]:
