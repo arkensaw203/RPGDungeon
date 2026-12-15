@@ -1292,15 +1292,3 @@ v0_64_1:
   notes_en:
     - "Auto-fights are hopefully restored."
     - "Each step takes 30 seconds instead of 1 minute."
-
-v0_64_2:
-  version: "0.64.2"
-  title: "⚔️ Lost Realms 0.64.2: Cambios de energía"
-  title_en: "⚔️ Lost Realms 0.64.2: Energy changes"
-  notes:
-    - "Se redujo la energía máxima predeterminada de 50 a 25."
-    - "Se aumentó la energía máxima de los referidos de 100 a 200."
-  notes_en:
-    - "decreased default max energy from 50 to 25."
-    - "increased max energy from referral from 100 to 200."
-    

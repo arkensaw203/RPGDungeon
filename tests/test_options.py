@@ -384,18 +384,18 @@ def test_auto_hunting_goes_in_batches_of_two_energy_per_prey(service, clock, wea
     # D-351 (0.63.1): the smallest amount is one prey (2 ⚡)
     assert ids(amounts) == ["do:hunt:2", "do:hunt:4", "do:hunt:10", "do:hunt:20", "do:hunt:40", "do:hunt:max", "hunt"]
     assert [a.label for a in amounts.actions[:6]] == ["2", "4", "10", "20", "40", "Todo"] and amounts.layout == [6, 1]
-    assert any("2 → 16 min" in line for line in amounts.body) and any("4 → 32 min" in line for line in amounts.body)
+    assert any("2 → 4 min" in line for line in amounts.body) and any("4 → 8 min" in line for line in amounts.body)
     assert ids(service.act("test:1", "amt:hunt:1")) == ids(amounts)              # old page buttons show the same
     started = service.act("test:1", "do:hunt:4")
     assert started.kind == "activity" and service._load("test:1").energy == 48     # the first prey is paid now
     assert service._load("test:1").activity["kind"] == "hunt" and service._load("test:1").activity["total"] == 2
-    clock.advance(16 * MINUTE)
+    clock.advance(4 * MINUTE)
     assert pushes_for(service, "test:1") == []              # the first prey won: it goes on, silently
     assert service._load("test:1").energy == 46
-    clock.advance(16 * MINUTE)
+    clock.advance(4 * MINUTE)
     pushes = pushes_for(service, "test:1")
     hero = service._load("test:1")
-    expected = 46 + int((32 * MINUTE) // service._energy_period())
+    expected = 46 + int((8 * MINUTE) // service._energy_period())
     assert hero.kills == kills + 2 and hero.activity is None and hero.energy == expected
     assert len(pushes) == 1 and "2 peleas automáticas: 2 ganadas" in pushes[0].notice
     assert not service.texts.missing
@@ -406,10 +406,10 @@ def test_hunting_batch_stops_properly(service, clock):
     view = service.act("test:1", "prey")
     # D-351 (0.63.1): 3 ⚡ give one prey, and that is the 2 button (D-189: just the amount); "Todo" only when it is more
     assert ids(view) == ["do:hunt:2", "hunt"] and view.actions[0].label == "2"
-    assert any("2 → 16 min" in line for line in view.body)                            # the energy and time go in the text
+    assert any("2 → 4 min" in line for line in view.body)                             # the energy and time go in the text
     service.act("test:1", "do:hunt:max")
     assert service._load("test:1").activity["total"] == 1 and service._load("test:1").energy == 1
-    pushes = run_batch(service, clock, "test:1", 16, 2)
+    pushes = run_batch(service, clock, "test:1", 4, 2)
     assert len(pushes) == 1 and service._load("test:1").activity is None
     hero = service._load("test:1")
     hero.energy = 10

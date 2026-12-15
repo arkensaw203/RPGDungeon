@@ -764,7 +764,7 @@ Si cambias esto, revisa:
       sin héroe), _main_view (un héroe caído muestra _fallen_view), _save (un héroe caído se escribe en "fallen_hero", nunca
       en "hero"), _end_combat (una pelea perdida con 💀: sin monedas perdidas ni malherido; al final, _fall_forever con el
       registro de la pelea), _batch_fight (la razón "auto_fell"), _idle_action (OATH_ACTIONS), _options_view (la línea y el
-      botón 💀 Muerte permanente, con el 🕐 de la 0.58: 7 botones, EXTRA_BUTTON_KINDS "options", layout [2, 2, 2, 1]), _name_taken (el nombre de un
+      botón 💀 Muerte permanente, con el 🕐 de la 0.58: 9 botones, EXTRA_BUTTON_KINDS "options", layout [2, 2, 2, 2, 1]), _name_taken (el nombre de un
       caído de otra cuenta queda en el Salón), _create_action (_reborn_apply), _hero_view (_oath_hero_lines y la marca 💀),
       _zone_players (la marca 💀), COMMANDS (/caidos, /fallen) y _faq_values (_oath_faq_values, ❓ /d65). Números:
       balance.yaml permadeath. Textos: content/locales/es_muerte_permanente.yaml y en_muerte_permanente.yaml. Pruebas:
