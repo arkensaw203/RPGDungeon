@@ -881,6 +881,7 @@ from engine.service.telemetry import TelemetryMixin, tracked   # D-341, D-344: �
 from engine.service.sell_tiers import SELL_ACTIONS, SellTiersMixin   # D-346, D-347 (0.63): 💱 selling by tiers, from anywhere
 from engine.service.permissions import (PERM_ACTIONS, PERM_CODE_RE, PERM_CRAFT_RE, FUND_TAKE_RE,   # D-346, D-347 (0.63): 🔑 permissions
                                        STAFF_MEMBER_RE, STAFF_TYPE_RE, PermissionsMixin)   # 👔 Encargados: /en1 and /em1
+from engine.service.admin import AdminMixin
 from engine.world import raids as raid_rules
 from engine.world import enemy_camps as camp_rules
 from engine.world import dungeons as dungeon_rules      # D-164, D-170, D-171: solo dungeons
@@ -926,6 +927,7 @@ COMMANDS.update({"/vender": "sellv", "/sell": "sellv"})            # D-346, D-34
 COMMANDS.update({"/encargados": "staff", "/managers": "staff", "/permisos": "staff", "/permissions": "staff",   # D-346, D-347 (0.63):
                  "/permiso": "staff", "/permission": "staff"})             # 👔 Encargados, only the founder (permissions.py)
 COMMANDS.update({"/sincroenergia": "syncenergy", "/syncenergy": "syncenergy"})
+COMMANDS.update({"/admin": "admin"})
 # D-250: typed commands that carry words after them ("/greet Bram", "/help energy"): the English word -> the one the
 # handlers read. [ES] Los atajos con texto detrás: la palabra en inglés se cambia por la española antes de atenderlos.
 TYPED_ALIASES = {"/greet": "/saludar", "/toast": "/brindar", "/journal": "/diario", "/help": "/dudas", "/faq": "/dudas"}
@@ -1087,7 +1089,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                   RepairMixin, WorldTimeMixin,
                   CraftOrderMixin, PermadeathMixin,
                   RaidDifficultyMixin, BackpackMixin, RetiredGearMixin, TelemetryMixin,
-                  SellTiersMixin, PermissionsMixin):
+                  SellTiersMixin, PermissionsMixin, AdminMixin):
     """The engine's facade for every client (the story and roleplay part lives in engine/service/story.py, D-117; the
     guided path in engine/service/guide.py, D-190/D-193).
 
@@ -1167,7 +1169,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         [ES]
         Qué hace: recibe texto escrito: el nombre del héroe al crearlo, el nombre de un campamento o gremio, o un atajo
         escrito con "/" (D-117: /bio <texto>, /saludar <nombre>, /brindar <texto>, /diario <nombre>; los atajos sin texto,
-        como /stats, van como su botón). Un "/" sin héroe todavía muestra la creación, sin error.
+        como /stats, van como su botón). /admin y sus argumentos se resuelven aquí antes de pedir un héroe. Un "/" sin héroe
+        todavía muestra la creación, sin error, salvo los comandos administrativos.
         D-191/D-192: ❓ Dudas: "/dudas <palabras>" busca; "/d07" (o "d07") muestra esa respuesta; con la pantalla de ❓ Dudas
         abierta (store "dudas_open"), cualquier texto es una búsqueda. El texto "📖 Historia" de un teclado viejo (D-190 lo
         sacó del menú) abre lo mismo que el botón viejo. Otro texto suelto avisa que se usen los botones, con la pista de
@@ -1179,11 +1182,15 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         D-335 (0.59): /cf2, /co2 y /cm2 son los códigos de los 📜 pedidos de fabricación (_corder_code), y con un borrador de
         pedido abierto ("corder_open") el texto suelto es su mano de obra, su cantidad o el precio de los materiales.
         La llaman: los clientes (Telegram manda aquí todo texto que empieza con "/" y no es un atajo exacto).
-        Si cambia, afecta: la creación de personaje, los nombres de campamento y gremio, los atajos con texto y ❓ Dudas.
+        Si cambia, afecta: la creación de personaje, los nombres de campamento y gremio, los atajos con texto, ❓ Dudas y
+        los comandos administrativos compartidos.
         """
+        text = self._canonical_command(text)
+        command = text.strip().split(maxsplit=1)
+        if command and command[0].partition("@")[0].lower() == "/admin":
+            return self._admin_command(account_id, text)
         self._seen(account_id)
         hero = self._load(account_id)
-        text = self._canonical_command(text)            # D-250: "/greet Bram" is "/saludar Bram"
         if text.lstrip().startswith("/"):
             if hero is None:
                 word = text.split()[0].split("@")[0].lower() if text.split() else ""
@@ -1327,7 +1334,9 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
     @tracked("act")                     # D-341, D-344: 📊 every button counts once for the team's report (never changes it)
     @_in_player_language
     def act(self, account_id: str, action_id: str) -> View:
-        """Handle a button press. [ES] Qué hace: ejecuta la acción de un botón. La llaman: los clientes. Si cambia, afecta: todos los botones."""
+        """Handle a button press. [ES] Qué hace: ejecuta la acción de un botón o el atajo exacto /admin. La llaman: los clientes. Si cambia, afecta: todos los botones."""
+        if action_id == "admin":
+            return self._admin_command(account_id, "/admin")
         hero = self._load(account_id)
         if action_id == "syncenergy" and not self._is_admin(account_id):
             view = self._hero_view(hero) if hero is not None else self._creation_view(account_id)

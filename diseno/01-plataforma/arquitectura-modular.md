@@ -101,6 +101,7 @@ TowerWars aprendió que "un diagnóstico de segunda mano no es un hecho": varias
 - **Informe económico**: oro que entra y sale por fuente y sumidero, precios por ciudad, objetos destruidos.
 - **Cola de feedback clasificada** por tema, sistema y gravedad.
 - **Informe de jugadores cada 3 horas** (en el juego desde D-341 y D-344): quién juega, con su @, cuánto juega y junta cada uno y qué contenido hace más, con la telemetría liviana del motor (`engine/service/telemetry.py`). Ver [Informes](informes.md).
+- **Comandos de soporte restringidos**: `/admin item`, `/admin coins`, `/admin level` y `/admin energymax` operan sobre el héroe propio o el de un código de jugador. La autorización se comprueba en el motor compartido; los cambios se guardan en la ficha y los textos salen del catálogo del idioma. Fijar nivel ajusta XP, talentos/puntos y vida al nuevo nivel; la energía máxima administrativa no usa el tope de invitaciones.
 
 ## 6. Cómo se vería el repositorio cuando empiece el código (propuesta)
 

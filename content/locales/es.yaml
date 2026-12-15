@@ -9,6 +9,25 @@ common:
   decimal_sep: ","                 # D-250: 1,5 en español; 1.5 en inglés (GameService._num)
 
 admin:
+  title: "🛠️ Administración"
+  help: |-
+    /admin item id_objeto cantidad [código_jugador]
+    /admin coins cantidad [código_jugador]
+    /admin level nivel [código_jugador]
+    /admin energymax valor [código_jugador]
+    Sin código, el cambio es para tu héroe. El código de jugador tiene 8 cifras.
+  denied: "⛔ No tienes permiso para usar comandos administrativos."
+  bad_arguments: "⚠️ Uso incorrecto. Escribe /admin help para ver los comandos."
+  unknown_subcommand: "⚠️ Comando administrativo desconocido. Escribe /admin help."
+  bad_target: "⚠️ No encontré un jugador con ese código de 8 cifras."
+  no_hero: "⚠️ Esa cuenta todavía no tiene un héroe."
+  bad_item: "⚠️ Ese ID de objeto no existe."
+  bad_number: "⚠️ Escribe una cantidad entera."
+  range_error: "⚠️ El valor debe estar entre {min} y {max}."
+  item_granted: "✅ {quantity} × {item} entregados a {hero}."
+  coins_granted: "✅ Se añadieron {amount} monedas a {hero}."
+  level_set: "✅ Nivel de {hero} ajustado a {level}."
+  energy_max_set: "✅ Energía máxima de {hero} ajustada a {value}."
   sync_denied: "⛔ No tienes permiso para sincronizar la energía."
   sync_done: "✅ Energía sincronizada: {changed} héroes actualizados, {same} ya estaban al día (base {base}, tope {cap})."
 
