@@ -76,15 +76,15 @@ def lose_by_hand(service, account="test:1"):
 def test_options_show_the_permadeath_button_in_both_languages(service):
     make_hero(service)
     view = service.act("test:1", "options")
-    assert ids(view) == ["opt:retreat", "lang", "tz", "fb", "dudas@options", "oath", "home"]     # 0.58 added 🕐
-    assert len(view.actions) <= button_cap("options") == 7 and view.layout == [2, 2, 2, 1]
-    assert "💀 Muerte permanente: apagada." in view.body and view.actions[5].label == "💀 Muerte permanente"
+    assert ids(view) == ["opt:fights", "opt:retreat", "opt:potions", "lang", "tz", "fb", "dudas@options", "oath", "home"]
+    assert len(view.actions) <= button_cap("options") == 9 and view.layout == [2, 2, 2, 2, 1]
+    assert "💀 Muerte permanente: apagada." in view.body and view.actions[7].label == "💀 Muerte permanente"
     screen = service.act("test:1", "oath")
     assert screen.kind == "oath" and ids(screen) == ["oath:ask", "fallen", "options"]
     assert "hasta el nivel 10" in text(screen) and "«Superviviente de hierro»" in text(screen) and "Estado: apagada." in screen.body
     service.act("test:1", "lang:en")
     view = service.act("test:1", "options")
-    assert "💀 Permadeath: off." in view.body and view.actions[5].label == "💀 Permadeath"
+    assert "💀 Permadeath: off." in view.body and view.actions[7].label == "💀 Permadeath"
     screen = service.act("test:1", "oath")
     assert "up to level 10" in text(screen) and "«Iron Survivor»" in text(screen) and "☠️ Swear" == screen.actions[0].label
     assert not service.texts.missing

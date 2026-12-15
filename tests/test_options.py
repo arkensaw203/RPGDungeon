@@ -1,12 +1,9 @@
-"""⚙️ Opciones (D-114, D-258) and the automatic fights in batches, switched off since 0.33 but kept in the code.
+"""⚙️ Opciones (D-114, D-258, D-353) and automatic fights in exploration, gathering and hunting batches.
 
-[ES] Pruebas de ⚙️ Opciones y las peleas automáticas. D-258 (0.33): la pantalla trae 🩹 Retirarse, 🌐 Idioma, 💬 Feedback y
-↩️ Volver, y las peleas automáticas están apagadas en el juego (sus pruebas las prenden con el arreglo auto_fights_on para
-seguir cuidando el código). D-297 (20-oct-2026, el dueño): suma ❓ Dudas ("dudas@options"; su ↩️ Volver vuelve a
-⚙️ Opciones), 5 botones (button_cap "options"); D-124 y D-334 (0.58): suma 🕐 Zona horaria ("tz"); D-336 (0.60):
-suma 💀 Muerte permanente ("oath", D-147): 7 botones en filas [2, 2, 2, 1]. Lo de antes: la pantalla tiene 4 botones
-como mucho y lo que se cambia queda
-guardado; el menú de abajo suma ⚙️ Opciones (6 como mucho) y /opciones la abre. Con ✋ Manual (lo de siempre) el lote se
+[ES] Pruebas de ⚙️ Opciones y las peleas automáticas. D-353 (0.64, provisional) reactiva la interfaz completa y los lotes;
+quien no tocó ⚙️ Opciones sigue en ✋ Manual, 30 % de retirada y pociones sí. D-297 suma ❓ Dudas, D-124/D-334 🕐 Zona
+horaria y D-147/D-336 💀 Muerte permanente: la pantalla queda en 9 botones, en filas [2, 2, 2, 2, 1]. Solo se guarda lo que el
+jugador cambia; el menú de abajo suma ⚙️ Opciones (6 como mucho) y /opciones la abre. Con ✋ Manual (lo de siempre) el lote se
 corta en la pelea. Con ⚔️ Automática el héroe pelea solo: si gana, el lote sigue; si pierde o su vida queda bajo el límite,
 el lote se corta; el resumen cuenta las peleas y el bot avisa una sola vez por lote (también con el chat cerrado). Las
 pociones solo se usan si se permite. El Guardián y las defensas del campamento nunca van solos. Cazar en lote cuesta 2 ⚡ por
@@ -25,9 +22,6 @@ from test_hunt import wild
 from test_raids import camp_at_level, open_raid
 
 MINUTE = 60
-pytestmark = pytest.mark.usefixtures("auto_fights_on")     # D-258: the automatic fights are off in the game, on for these tests
-
-
 def ids(view):
     return [a.id for a in view.actions]
 
@@ -44,7 +38,7 @@ def ready(service, account="test:1", level=1, auto=True, hp=1.0, **extra):
     hero = service._load(account)
     hero.hp = max(1, int(max_hp(service, hero) * hp))
     service._save(hero)
-    if auto:                                            # D-258: no button any more; the saved choice still works when enabled
+    if auto:                                            # explicitly opt this helper's hero into automation
         hero = service._load(account)
         hero.options["fights"] = "auto"
         service._save(hero)
@@ -83,19 +77,32 @@ def fake_play_out(result, hp=None, calls=None):
 
 # ---------------------------------------------------------------- the screen, the menu and the command
 
-def test_options_screen_has_six_buttons_and_toggles_persist(service):
+def test_options_screen_has_nine_buttons_and_toggles_persist(service):
     make_hero(service)
     view = service.act("test:1", "options")
-    assert view.kind == "options" and len(view.actions) <= button_cap("options") == 7    # D-297: ❓; D-334: 🕐; D-336: 💀
-    assert ids(view) == ["opt:retreat", "lang", "tz", "fb", "dudas@options", "oath", "home"]   # D-258: no auto fights; 💬; D-297: ❓; D-334: 🕐; D-147: 💀
-    assert view.layout == [2, 2, 2, 1]                                  # D-336: ↩️ Volver still alone at the bottom
-    assert "30 %" in view.actions[0].label
+    assert view.kind == "options" and len(view.actions) <= button_cap("options") == 9    # D-353
+    assert ids(view) == ["opt:fights", "opt:retreat", "opt:potions", "lang", "tz", "fb", "dudas@options", "oath", "home"]
+    assert view.layout == [2, 2, 2, 2, 1]                                  # D-353: ↩️ Volver still alone at the bottom
+    assert "☑️" in view.actions[0].label and "30 %" in view.actions[1].label and "✅" in view.actions[2].label
+    assert "Peleas automáticas: apagadas" in "\n".join(view.body)
+    assert service._option(service._load("test:1"), "fights") == "manual"
+    assert service._option(service._load("test:1"), "potions") is True
+    view = service.act("test:1", "opt:fights")
+    assert "ahora son automáticas" in view.notice
+    assert service._load("test:1").options["fights"] == "auto" and service._auto_on(service._load("test:1"))
+    assert "✅" in view.actions[0].label and "tu héroe pelea solo" in "\n".join(view.body)
+    view = service.act("test:1", "opt:fights")
+    assert "el lote se corta" in view.notice
+    assert service._load("test:1").options["fights"] == "manual" and not service._auto_on(service._load("test:1"))
+    view = service.act("test:1", "opt:potions")
+    assert "no toca el cinturón" in view.notice
+    assert service._load("test:1").options["potions"] is False and "☑️" in view.actions[2].label
+    view = service.act("test:1", "opt:potions")
+    assert "usa las pociones" in view.notice and service._load("test:1").options["potions"] is True
     for expected in (50, 70, 30):                       # 30 → 50 → 70 → 30 (D-119: 30 by default)
         view = service.act("test:1", "opt:retreat")
-        assert f"{expected} %" in view.actions[0].label
+        assert f"{expected} %" in view.actions[1].label
         assert service.store.get("hero", "test:1")["options"]["retreat"] == expected
-    assert service.act("test:1", "opt:fights").kind == "options"       # an old button changes nothing
-    assert "fights" not in service.store.get("hero", "test:1")["options"]
     assert service.act("test:1", "opt:nothing").kind == "options"      # an unknown option changes nothing
     assert service.act("test:1", "home").kind == "zone"
     assert not service.texts.missing
@@ -140,8 +147,25 @@ def test_old_heroes_load_with_the_default_options(service):
     hero.options = {"fights": "???", "retreat": 42}         # a value that no longer exists falls back too
     assert service._option(hero, "fights") == "manual" and service._option(hero, "retreat") == 30
     view = service.act("test:1", "options")
-    assert view.actions[0].label.endswith("30 %")              # D-258: 🩹 Retirarse comes first now
+    assert view.actions[1].label.endswith("30 %")              # D-353: 🩹 Retirarse follows ⚔️ Fights
     assert Hero.from_dict(service.store.get("hero", "test:1")).options == {}
+
+
+def test_shipped_balance_enables_automatic_fights(service):
+    assert service.content.balance["auto_fight"]["enabled"] is True
+
+
+def test_options_toggle_switches_hunting_between_single_prey_and_batches(service):
+    ready(service, auto=False)
+    manual = service.act("test:1", "hunt")
+    assert manual.actions[0].label.startswith("🏹 Buscar presa")
+    service.act("test:1", "opt:fights")
+    assert service._auto_on(service._load("test:1"))
+    assert service.act("test:1", "hunt").actions[0].label == "🏹 Cazar en lote"
+    assert service.act("test:1", "prey").kind == "batch"
+    service.act("test:1", "opt:fights")
+    assert not service._auto_on(service._load("test:1"))
+    assert service.act("test:1", "hunt").actions[0].label.startswith("🏹 Buscar presa")
 
 
 # ---------------------------------------------------------------- batches: manual and automatic
@@ -295,7 +319,7 @@ def test_the_potions_option_reaches_the_fight(service, clock, monkeypatch):
     service.act("test:1", "do:hunt:4")
     run_batch(service, clock, "test:1", 16, 1)
     service.act("test:1", "stop")
-    hero = service._load("test:1")                      # D-258: no button any more; the saved choice still reaches the fight
+    hero = service._load("test:1")                      # D-353: explicit saved choice disables auto-potions
     hero.options["potions"] = False
     service._save(hero)
     service.act("test:1", "do:hunt:4")
@@ -344,7 +368,7 @@ def test_manual_hunting_stays_one_prey_at_a_time(service):
     view = service.act("test:1", "hunt")
     assert view.actions[0].id == "prey" and "Buscar presa" in view.actions[0].label
     refused = service.act("test:1", "do:hunt:4")
-    assert "de a una presa" in refused.notice and service._load("test:1").energy == hero.energy   # D-258: no hunting in batches
+    assert "de a una presa" in refused.notice and service._load("test:1").energy == hero.energy   # Manual still hunts one prey at a time
     assert service._load("test:1").activity is None
     assert service.act("test:1", "prey").kind == "combat"           # one prey, fought by hand, as before
 
