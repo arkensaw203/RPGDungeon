@@ -304,10 +304,11 @@ def register(dp: Dispatcher, service: GameService) -> None:
         service.set_handle(account, handle_of(message.from_user))          # D-275: the @ the team sees in 💬 Feedback
         menu_ids = service.menu_labels()           # D-250: the bottom buttons in every language (an old keyboard works)
         commands = service.commands()
-        word = (message.text or "").split("@")[0].strip().lower()
+        words = (message.text or "").split()
+        word = words[0].split("@")[0].strip().lower() if words else ""
         if message.text in menu_ids:
             view = service.act(account, menu_ids[message.text])
-        elif word in commands:
+        elif word in commands and len(words) == 1:
             view = service.act(account, commands[word])
         elif message.text == MENU_LABEL:
             await message.answer("🌅 Lost Realms", reply_markup=menu_keyboard(service, account))

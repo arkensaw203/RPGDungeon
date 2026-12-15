@@ -8,6 +8,25 @@ common:
   use_buttons: Use the buttons below.
   decimal_sep: .
 admin:
+  title: 🛠️ Administration
+  help: |-
+    /admin item item_id quantity [player_code]
+    /admin coins amount [player_code]
+    /admin level level [player_code]
+    /admin energymax value [player_code]
+    Without a code, the change applies to your hero. Player codes have 8 digits.
+  denied: ⛔ You don't have permission to use admin commands.
+  bad_arguments: ⚠️ Incorrect usage. Type /admin help to see the commands.
+  unknown_subcommand: ⚠️ Unknown admin command. Type /admin help.
+  bad_target: ⚠️ No player was found with that 8-digit code.
+  no_hero: ⚠️ That account doesn't have a hero yet.
+  bad_item: ⚠️ That item ID doesn't exist.
+  bad_number: ⚠️ Enter a whole number.
+  range_error: ⚠️ The value must be between {min} and {max}.
+  item_granted: ✅ '{quantity} × {item} granted to {hero}.'
+  coins_granted: ✅ '{amount} coins added to {hero}.'
+  level_set: ✅ '{hero}''s level set to {level}.'
+  energy_max_set: ✅ '{hero}''s energy maximum set to {value}.'
   sync_denied: ⛔ You don't have permission to synchronize energy.
   sync_done: '✅ Energy synchronized: {changed} heroes updated, {same} already current (base {base}, cap {cap}).'
 language:
