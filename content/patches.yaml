@@ -1292,3 +1292,13 @@ v0_64_1:
   notes_en:
     - "Auto-fights are hopefully restored."
     - "Each step takes 30 seconds instead of 1 minute."
+
+v0_64_2:
+  version: "0.64.2"
+  title: "⚔️ Lost Realms 0.64.2: Mejoras"
+  title_en: "⚔️ Lost Realms 0.64.2: Improvements"
+  notes:
+    - "Se ha hecho más legible el menú de depósitos."
+  notes_en:
+    - "Made the deposit menu more readable."
+

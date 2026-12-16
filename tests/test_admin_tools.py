@@ -17,6 +17,7 @@ def test_admin_command_is_registered_and_help_works_without_a_hero(content, cloc
     view = service.act("admin:1", "admin")
 
     assert view.body == [service.texts.t("admin.help")]
+    assert "/admin energy" in view.body[0]
     assert service.store.get("hero", "admin:1") is None
 
 
@@ -107,10 +108,55 @@ def test_admin_sets_energy_max_above_balance_and_clamps_current_energy(content, 
     assert view.notice == service.texts.t("admin.energy_max_set", value=value, hero="Lyra")
 
 
+def test_admin_sets_energy_from_zero_to_max_and_resets_regeneration_clock(content, clock):
+    service = admin_service(content, clock)
+    make_hero(service, account="admin:1")
+    hero = service._load("admin:1")
+    maximum = service._energy_max(hero)
+    hero.energy_at = clock.now() - 100
+    service._save(hero)
+
+    zero_view = service.text("admin:1", "/admin energy 0")
+    stored = service.store.get("hero", "admin:1")
+    assert stored["energy"] == 0
+    assert stored["energy_at"] == clock.now()
+    assert zero_view.notice == service.texts.t("admin.energy_set", value=0, max=maximum, hero="Lyra")
+
+    max_view = service.text("admin:1", f"/admin energy {maximum}")
+    stored = service.store.get("hero", "admin:1")
+    assert stored["energy"] == maximum
+    assert stored["energy_at"] == clock.now()
+    assert max_view.notice == service.texts.t("admin.energy_set", value=maximum, max=maximum, hero="Lyra")
+
+
+def test_admin_energy_range_uses_target_hero_maximum(content, clock):
+    service = admin_service(content, clock)
+    make_hero(service, account="admin:1")
+    make_hero(service, account="player:1", name="Bram")
+
+    admin = service._load("admin:1")
+    admin.energy_max = 5
+    service._save(admin)
+    target = service._load("player:1")
+    target.energy_max = 30
+    target.energy_at = clock.now() - 100
+    service._save(target)
+    code = service.player_code("player:1")
+
+    view = service.text("admin:1", f"/admin energy 30 {code}")
+
+    stored = service.store.get("hero", "player:1")
+    assert stored["energy"] == 30
+    assert stored["energy_at"] == clock.now()
+    assert service.store.get("hero", "admin:1")["energy"] != 30
+    assert view.notice == service.texts.t("admin.energy_set", value=30, max=30, hero="Bram")
+
+
 def test_admin_rejects_bad_items_numbers_targets_and_ranges_without_mutation(content, clock):
     service = admin_service(content, clock)
     make_hero(service, account="admin:1")
     before = service.store.get("hero", "admin:1")
+    energy_max = service._energy_max(service._load("admin:1"))
 
     cases = (
         ("/admin item 61 2", service.texts.t("admin.bad_item")),
@@ -120,6 +166,7 @@ def test_admin_rejects_bad_items_numbers_targets_and_ranges_without_mutation(con
             "admin.range_error", min=1, max=content.balance["hero"]["max_level"]
         )),
         ("/admin energymax -1", service.texts.t("admin.range_error", min=1, max="∞")),
+        (f"/admin energy {energy_max + 1}", service.texts.t("admin.range_error", min=0, max=energy_max)),
         ("/admin coins 5 1234", service.texts.t("admin.bad_target")),
         ("/admin energymax 20 12345678", service.texts.t("admin.bad_target")),
         ("/admin unknown", service.texts.t("admin.unknown_subcommand")),

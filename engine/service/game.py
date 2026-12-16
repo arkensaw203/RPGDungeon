@@ -860,7 +860,8 @@ from engine.social import guilds as guild_rules
 from engine.social import hunting as hunt_rules
 from engine.service.story import STORY_ACTIONS, StoryMixin
 from engine.service.guide import GuideMixin                 # D-190, D-193: 🧭 the guided path
-from engine.service.gremio import (GREMIO_ACTIONS, GREMIO_ANSWERS, FUND_CODE_RE, GUILD_CODE_RE, MEMBER_CODE_RE,   # D-269, D-265
+from engine.service.gremio import (GREMIO_ACTIONS, GREMIO_ANSWERS, CONTRIBUTION_CODE_RE, FUND_CODE_RE, GUILD_CODE_RE,
+                                   MEMBER_CODE_RE,   # D-269, D-265
                                    INVITE_CODE_RE, PLAYER_CODE_RE, ZONE_CODE_RE, GremioMixin,   # D-280, D-282
                                    ARMORY_IN_RE, ARMORY_OUT_RE)                                 # D-290: ⚔️ /a1 and /t1
 from engine.service.market import MARKET_ACTIONS, MarketMixin, market_code     # D-320 (0.46): 🏛️ Mercado entre jugadores
@@ -1216,6 +1217,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             wcode = REPAIR_CODE_RE.match(low)
             ocode = CRAFT_ORDER_CODE_RE.match(low)
             bcode = PBAG_CODE_RE.match(low)
+            contribution_code = CONTRIBUTION_CODE_RE.match(low)
             if invite and self.store.get("combat", hero.id) is None:   # D-280: /inv_12345678 = invite that player
                 typed = self._invite_code(hero, invite.group(1))
             elif bcode and self.store.get("combat", hero.id) is None:     # D-338: /mp2 puts on a 🎒 profession backpack, /mq2 takes one off
@@ -1268,6 +1270,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                 typed = self._armory_in_code(hero, int(ARMORY_IN_RE.match(low).group(1)))
             elif self.store.get("combat", hero.id) is None and ARMORY_OUT_RE.match(low):    # D-290: /t2 = take that piece
                 typed = self._armory_out_code(hero, int(ARMORY_OUT_RE.match(low).group(1)))
+            elif self.store.get("combat", hero.id) is None and contribution_code:  # /c_12345678: a player's deposits
+                typed = self._contribution_code(hero, contribution_code.group(1))
             elif self.store.get("combat", hero.id) is None and market_code(low):    # D-320: /c1 /s1 /b07 /k1 /o1 of 🏛️ Mercado
                 typed = self._market_code(hero, *market_code(low))
             else:

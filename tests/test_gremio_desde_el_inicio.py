@@ -281,7 +281,18 @@ def test_the_fund_takes_deposits_from_far_away_and_shows_who_gave_what(service):
     service.text("test:2", "/f02")
     record = service.store.get("gremio", gid)
     assert record["fund"] == {"madera": 12, "piedra": 3} and record["gave"]["test:2"] == {"madera": 12, "piedra": 3}
-    assert any("Bram:" in line and "×12" in line for line in service.act("test:1", "gfund").body)
+    fund_view = service.act("test:1", "gfund")
+    contribution_code = service.player_code("test:2")
+    contribution_line = next(line for line in fund_view.body if line.startswith("• /c_"))
+    assert contribution_line == f"• /c_{contribution_code} Bram" and "×12" not in contribution_line
+    card = service.text("test:1", f"/c_{contribution_code}")
+    assert card.kind == "gremio_contribution"
+    assert card.title == service.texts.t("gremio.contribution_title", name="Bram")
+    assert card.body == [service.texts.t("gremio.member_gave", items=service._item_list(record["gave"]["test:2"]))]
+    assert [action.id for action in card.actions] == ["gfund"]
+    unknown = service.text("test:1", "/c_00000000")
+    assert unknown.kind == "gremio_fund"
+    assert unknown.notice == service.texts.t("gremio.contribution_no_code")
     assert "No llevas nada" in service.text("test:2", "/f01").notice
 
 

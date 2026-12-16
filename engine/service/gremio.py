@@ -75,7 +75,8 @@ Depende de: content/balance.yaml (bloques gremio, works, bonfire, presence, camp
     _squad_card_lines y _squad_card_actions de engine/service/squads.py (SquadsMixin) y content/locales/es_escuadras.yaml y
     en_escuadras.yaml (el botón 🪖 Escuadras)
 Lo usan: engine/service/game.py (GameService hereda de esta clase): act() (las respuestas "gans:", "ginv:", "gcamp:", "cinv:" antes del
-    combate y _works_settle después de _settle), view() y text() (_works_settle; los códigos /j1 /p1, /g1, /m1, /f02 y /inv_<código>;
+    combate y _works_settle después de _settle), view() y text() (_works_settle; los códigos /j1 /p1, /g1, /m1, /f02,
+    /c_<código de jugador> y /inv_<código>;
     _gremio_text desde _name_camp), tick() (_works_tick), _idle_action (GREMIO_ACTIONS, "found" → _start_founding),
     _guild_view (sin campamento abre _gremio_view), _camp_hub_lines y _camp_hub_actions (👥 Jugadores en la fogata),
     _camp_requirements (las condiciones del gremio para fundar), _camp_here_view (la fundación en curso), _zone_view y
@@ -135,6 +136,7 @@ Datos de los que es dueño:
     D-291 (0.39): después de fundar, 💰 Depositar y /f02 ponen en el fondo del campamento ("upgrades"."fund", quién dio qué en
         "upgrades"."gave") y el fondo alimenta las obras activas (game.py _feed_works); al fundar, los 📢 mensajes del gremio
         pasan a "messages" del campamento. Lo que se dio al fondo antes de fundar sigue en "gave" del gremio (se lee junto).
+        En ambos fondos, /c_<código de jugador> abre el detalle de lo que aportó cada persona.
         D-325 (0.49): la 🌾 cosecha de la muralla (game.py _harvest_deliver) también pone en "upgrades"."fund" cada semana; no
         es de nadie, así que no va a "gave" (queda en "upgrades"."harvest"."total").
     D-322 (0.47): "upgrades" suma "fund_crafts" (True/False: el fondo para oficios 🔓 abierto o 🔒 cerrado; sin el campo,
@@ -199,6 +201,8 @@ PLAYER_CODE_RE = re.compile(r"^/(?:j|p)_?(\d{1,2})(@\w+)?$")
 GUILD_CODE_RE = re.compile(r"^/g_?(\d{1,2})(@\w+)?$")
 MEMBER_CODE_RE = re.compile(r"^/m_?(\d{1,2})(@\w+)?$")
 FUND_CODE_RE = re.compile(r"^/f(\d{1,3})(@\w+)?$")
+# D-291: /c_12345678 opens that player's deposits in the current fund; 8 digits keep /c1 and /c_1 for the market.
+CONTRIBUTION_CODE_RE = re.compile(r"^/c_(\d{8})(@\w+)?$")
 # D-280: /inv_12345678 invites the player with that code (👤 Héroe) to your guild, or to your camp once founded. "/inv"
 # alone is still 🎒 Mochila. [ES] /inv_ más el código de jugador: invitar al gremio (o al campamento ya fundado).
 INVITE_CODE_RE = re.compile(r"^/inv_?(\d{4,16})(@\w+)?$")
@@ -1690,7 +1694,8 @@ class GremioMixin:
         [ES]
         Qué hace: el fondo del gremio (D-269.2: "no tienen que llevarlo a ningún lugar"): cada miembro deposita desde donde esté
         escribiendo o tocando el código de un material (/f02, el mismo número de 📦 Recursos): pasa todo lo que lleva de eso.
-        Muestra el total, lo que pide fundar (camps.found_cost) y quién dio qué. D-302 (0.39.4): es la pantalla de 💰 Depositar,
+        Muestra el total, lo que pide fundar (camps.found_cost) y quién dio qué con /c_<código> (el detalle abre una tarjeta).
+        D-302 (0.39.4): es la pantalla de 💰 Depositar,
         dentro de 💰 Fondo del gremio (_guild_funds_view, la lista con los códigos de 📦 Recursos); su ↩️ Volver va ahí.
         La llaman: 💰 Depositar ("gfund") y _fund_code. Si cambia, afecta: tests/test_gremio_desde_el_inicio.py.
         """
@@ -1707,8 +1712,9 @@ class GremioMixin:
         gave = record.get("gave") or {}
         if gave:
             body += ["", t.t("gremio.fund_gave_title")]
-            body += [t.t("gremio.fund_gave_line", name=self._hero_name(acc) if acc != hero.id else hero.name,
-                         items=self._item_list(items)) for acc, items in gave.items() if items]
+            body += [t.t("gremio.fund_gave_line", code=self.player_code(acc),
+                         name=self._hero_name(acc) if acc != hero.id else hero.name)
+                     for acc, items in gave.items() if items]
         mine = self._fund_goods(hero)
         body += ["", t.t("gremio.fund_bag_title")]
         for item_id, n in mine:
@@ -2334,6 +2340,30 @@ class GremioMixin:
                     mine[item] = mine.get(item, 0) + int(n)
         return out
 
+    def _contribution_code(self, hero: Hero, code: str) -> View:
+        """/c_<playerID>: open the named contributor's deposits in this guild or camp fund."""
+        t = self.texts
+        gremio = self._my_gremio(hero)
+        camp = None if gremio else self._guild_camp(hero)
+        if gremio:
+            gave = gremio.get("gave") or {}
+        elif camp:
+            gave = self._camp_gave(camp)
+        else:
+            return self._gremio_view(hero, notice=t.t("gremio.contribution_no_code"))
+
+        account = self._account_by_code(code)
+        items = gave.get(account) if account else None
+        if not items:
+            if gremio:
+                return self._gremio_fund_view(hero, notice=t.t("gremio.contribution_no_code"))
+            return self._camp_fund_view(hero, notice=t.t("gremio.contribution_no_code"))
+
+        name = hero.name if account == hero.id else self._hero_name(account)
+        return View(kind="gremio_contribution", title=t.t("gremio.contribution_title", name=name),
+                    body=[t.t("gremio.member_gave", items=self._item_list(items))],
+                    actions=[Action(id="gfund", label=t.t("menu.back"))])
+
     def _camp_member_view(self, hero: Hero, account: str, notice: str | None = None) -> View:
         """A camp member's card (D-291): where, doing what, what they gave; the founder makes or unmakes 🤝 helpers (D-289).
 
@@ -2478,8 +2508,9 @@ class GremioMixin:
         gave = self._camp_gave(camp)
         if any(gave.values()):
             body += ["", t.t("gremio.fund_gave_title")]
-            body += [t.t("gremio.fund_gave_line", name=hero.name if acc == hero.id else self._hero_name(acc),
-                         items=self._item_list(items)) for acc, items in gave.items() if items]
+            body += [t.t("gremio.fund_gave_line", code=self.player_code(acc),
+                         name=hero.name if acc == hero.id else self._hero_name(acc))
+                     for acc, items in gave.items() if items]
         mine = self._fund_goods(hero)
         body += ["", t.t("gremio.fund_bag_title")]
         for item_id, n in mine:

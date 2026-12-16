@@ -27,7 +27,7 @@ from conftest import make_hero
 from engine.service.game import (COORD_RE, FAQ_CODE_RE, GEAR_CODE_RE, PLACE_CODE_RE, RESOURCE_CODE_RE, SELL_CODE_RE,
                                  button_cap)
 from engine.service.gremio import (ARMORY_IN_RE, ARMORY_OUT_RE, FUND_CODE_RE, GUILD_CODE_RE, MEMBER_CODE_RE,
-                                   PLAYER_CODE_RE, ZONE_CODE_RE)
+                                   CONTRIBUTION_CODE_RE, PLAYER_CODE_RE, ZONE_CODE_RE)
 from engine.service.market import market_code
 from test_camp_upgrades import build, camp_at
 from test_camps import place
@@ -318,6 +318,8 @@ def test_english_screens_have_no_spanish_fallbacks(service, clock):
 
 
 def test_market_codes_never_clash_with_the_old_ones():
+    assert CONTRIBUTION_CODE_RE.fullmatch("/c_12345678")
+    assert not CONTRIBUTION_CODE_RE.fullmatch("/c_1")
     for code in ("/c1", "/s2", "/b07", "/k3", "/o1", "/c_1"):
         assert market_code(code)
         for other in (FAQ_CODE_RE, PLACE_CODE_RE, COORD_RE, SELL_CODE_RE, GEAR_CODE_RE, RESOURCE_CODE_RE, PLAYER_CODE_RE,
@@ -326,6 +328,17 @@ def test_market_codes_never_clash_with_the_old_ones():
     for code in ("/e1", "/q1", "/v02", "/d07", "/ir1", "/go2", "/07", "/j1", "/p1", "/g1", "/m1", "/f02", "/z1", "/a1",
                  "/t1", "/r1", "/stats", "/bio", "/opciones", "/mercado"):
         assert market_code(code) is None, code
+
+
+def test_market_c_underscore_one_still_opens_an_offer(service):
+    two_players(service)
+    list_potions(service)
+    offers = service.act("test:2", "mkt:cat:remedies:0")
+    assert any(line.startswith("/c1 ") for line in offers.body)
+
+    view = service.text("test:2", "/c_1")
+
+    assert view.kind == "market_offer"
 
 
 def test_typed_price_goes_to_the_draft_and_any_other_button_closes_it(service):

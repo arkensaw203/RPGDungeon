@@ -115,7 +115,11 @@ def test_while_waiting_everything_of_the_guild_and_nothing_of_the_camp(service):
     set_hero(service, "test:3", x=9, y=-4, backpack={"madera": 8, "espada_2": 1})
     view = service.text("test:3", "/f01")                                    # 💰 deposits for the guild, from anywhere
     assert view.kind == "camp_fund" and service._upgrades(KEY)["works"]["fogon"] == {"madera": 8}
-    assert "Cora" in text(service.act("test:1", "gfund"))                    # who gave what
+    contribution_code = service.player_code("test:3")
+    fund_view = service.act("test:1", "gfund")
+    contribution_line = next(line for line in fund_view.body if line.startswith("• /c_"))
+    assert contribution_line == f"• /c_{contribution_code} Cora"              # who gave what
+    assert "×8" not in contribution_line
     view = service.text("test:3", "Voy con madera")                         # 📢 the chat reaches the guild...
     assert "2 compañeros" in view.notice
     got = {acc for acc, v in service.tick() if v.kind == "gremio_message"}
