@@ -14,6 +14,7 @@ admin:
     /admin coins amount [player_code]
     /admin level level [player_code]
     /admin energymax value [player_code]
+    /admin energy value [player_code]
     Without a code, the change applies to your hero. Player codes have 8 digits.
   denied: ⛔ You don't have permission to use admin commands.
   bad_arguments: ⚠️ Incorrect usage. Type /admin help to see the commands.
@@ -27,6 +28,7 @@ admin:
   coins_granted: ✅ '{amount} coins added to {hero}.'
   level_set: ✅ '{hero}''s level set to {level}.'
   energy_max_set: ✅ '{hero}''s energy maximum set to {value}.'
+  energy_set: ✅ '{hero}''s energy set to {value}/{max}.'
   sync_denied: ⛔ You don't have permission to synchronize energy.
   sync_done: '✅ Energy synchronized: {changed} heroes updated, {same} already current (base {base}, cap {cap}).'
 language:

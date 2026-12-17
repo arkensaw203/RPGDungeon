@@ -15,6 +15,7 @@ admin:
     /admin coins cantidad [código_jugador]
     /admin level nivel [código_jugador]
     /admin energymax valor [código_jugador]
+    /admin energy valor [código_jugador]
     Sin código, el cambio es para tu héroe. El código de jugador tiene 8 cifras.
   denied: "⛔ No tienes permiso para usar comandos administrativos."
   bad_arguments: "⚠️ Uso incorrecto. Escribe /admin help para ver los comandos."
@@ -28,6 +29,7 @@ admin:
   coins_granted: "✅ Se añadieron {amount} monedas a {hero}."
   level_set: "✅ Nivel de {hero} ajustado a {level}."
   energy_max_set: "✅ Energía máxima de {hero} ajustada a {value}."
+  energy_set: "✅ Energía de {hero} ajustada a {value}/{max}."
   sync_denied: "⛔ No tienes permiso para sincronizar la energía."
   sync_done: "✅ Energía sincronizada: {changed} héroes actualizados, {same} ya estaban al día (base {base}, tope {cap})."
 

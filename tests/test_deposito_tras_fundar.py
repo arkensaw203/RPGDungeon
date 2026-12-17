@@ -103,7 +103,12 @@ def test_deposits_from_far_away_feed_the_active_works_oldest_first(service):
     assert record["fund"] == {} and record["levelup"]["given"] == {"madera": 10, "piedra": 2}   # D-313: the rest, to the level
     news = pushes(service, "test:1", "camp_news")
     assert news and "Fogón" in news[-1].body[0]
-    assert any("Bram" in line and "×60" in line for line in service.act("test:1", "gfund").body)
+    fund_view = service.act("test:1", "gfund")
+    contribution_code = service.player_code("test:2")
+    contribution_line = next(line for line in fund_view.body if line.startswith(f"• /c_{contribution_code}"))
+    assert contribution_line == f"• /c_{contribution_code} Bram" and "×60" not in contribution_line
+    card = service.text("test:1", f"/c_{contribution_code}")
+    assert card.kind == "gremio_contribution" and "×60" in card.body[0]
 
 
 def test_deposit_in_servicios_waits_for_a_work_and_an_activation_takes_it(service):

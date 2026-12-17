@@ -1,14 +1,14 @@
 """Restricted account-management commands for the game service.
 
 [ES]
-Para qué sirve: herramientas administrativas para entregar objetos y monedas, y ajustar nivel o energía máxima.
+Para qué sirve: herramientas administrativas para entregar objetos y monedas, ajustar nivel o energía máxima y fijar energía actual.
 Documento de diseño: diseno/01-plataforma/arquitectura-modular.md §5
 Módulo: capa de servicios; GameService es quien lo integra.
 Depende de: la autorización existente, héroes guardados, objetos, balance y textos localizados.
 Lo usan: GameService.text() y GameService.act() a través de /admin.
 Eventos que publica/escucha: ninguno.
 Datos de los que es dueño: ninguno; modifica la ficha del héroe elegido mediante _save().
-Reglas que nunca se rompen: solo administradores; objetivos propios o por código estable de jugador; entradas positivas.
+Reglas que nunca se rompen: solo administradores; objetivos propios o por código estable de jugador; energía actual entre cero y su máximo.
 Si cambias esto, revisa: autorización, progresión, inventario, economía, clientes compartidos y pruebas.
 Pruebas: tests/test_admin_tools.py.
 """
@@ -49,7 +49,7 @@ class AdminMixin:
             return self._admin_view(body=self.texts.t("admin.help"))
 
         subcommand = args[0].lower()
-        if subcommand not in {"item", "coins", "level", "energymax"}:
+        if subcommand not in {"item", "coins", "level", "energymax", "energy"}:
             return self._admin_view(notice=self.texts.t("admin.unknown_subcommand"))
 
         values = args[1:]
@@ -76,7 +76,7 @@ class AdminMixin:
             maximum = int(self.content.balance["hero"]["max_level"])
             if not minimum <= value <= maximum:
                 return self._admin_view(notice=self.texts.t("admin.range_error", min=minimum, max=maximum))
-        elif value <= 0:
+        elif subcommand != "energy" and value <= 0:
             return self._admin_view(notice=self.texts.t("admin.range_error", min=1, max="∞"))
 
         if target_code is None:
@@ -91,6 +91,11 @@ class AdminMixin:
         hero = self._load(target_account)
         if hero is None:
             return self._admin_view(notice=self.texts.t("admin.no_hero"))
+
+        if subcommand == "energy":
+            maximum = self._energy_max(hero)
+            if not 0 <= value <= maximum:
+                return self._admin_view(notice=self.texts.t("admin.range_error", min=0, max=maximum))
 
         if subcommand == "item":
             self._bag_add(hero, item_id, value)
@@ -107,10 +112,14 @@ class AdminMixin:
             max_hp = int(hero_stats(self._kit(hero), value)["max_hp"])
             hero.hp = max_hp if value > old_level else min(hero.hp, max_hp)
             notice = self.texts.t("admin.level_set", level=value, hero=hero.name)
-        else:
+        elif subcommand == "energymax":
             hero.energy_max = value
             hero.energy = min(hero.energy, value)
             notice = self.texts.t("admin.energy_max_set", value=value, hero=hero.name)
+        else:
+            hero.energy = value
+            hero.energy_at = self.clock.now()
+            notice = self.texts.t("admin.energy_set", value=value, max=self._energy_max(hero), hero=hero.name)
 
         self._save(hero)
         return self._admin_view(notice=notice)
