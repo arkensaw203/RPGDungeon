@@ -152,8 +152,8 @@ enemy_camps:                # [ES] D-112 (confirmada): 👹 campamentos enemigos
   chief_attack_mult: 1.2     # [ES] ...y 20 % más de ataque: una versión élite, solo en esa pelea (la Noche de prueba usa 2,0 y 1,3, pensada para varios)
   fight_energy: 1            # [ES] cada pelea del asalto cuesta 1 ⚡, como una presa (D-108): ~22 de experiencia por ⚡ con el nivel + 1, y el cofre una vez por campamento. Nunca es automática (D-114)
   chest:                     # [ES] el cofre del que termina al jefe
-    coins_per_level: 25      # [ES] monedas = nivel del campamento × 25 🥉 (nivel 4: 1 🥈; unas 15 peleas comunes)
-    materials: [3, 5]        # [ES] unidades de los materiales que tiene la zona (según su peso)
+    coins_per_level: 30      # [ES] monedas = nivel del campamento × 30 🥉 ( unas 15 peleas comunes)
+    materials: [13, 17]        # [ES] unidades de los materiales que tiene la zona (según su peso)
     gear_chance: 0.5         # [ES] probabilidad de una pieza de equipo del nivel del campamento (el sorteo de botín de siempre, nunca equipo de artesano; las peleas comunes dan 15 %, y 10 % desde el nivel 10)
     xp: 60                   # [ES] experiencia del cofre, × (1 + 0,15 × (nivel − 1)) como matar (D-108)
   share:                     # [ES] lo que gana cada uno que peleó ahí ese día (ganó o perdió; huir no cuenta) cuando el campamento cae, menos el que lo termina (se lleva el cofre)
@@ -167,43 +167,43 @@ enemy_camps:                # [ES] D-112 (confirmada): 👹 campamentos enemigos
     explore_points: 10       # [ES] si sale bien, +10 % de exploración de esa zona (la única forma de explorarla mientras el campamento siga en pie)...
     explorer_xp: 15          # [ES] ...y 15 de experiencia de Explorador (5 por ⚡, como explorar). Una vez por campamento y día
 
-dungeons:                    # [ES] D-164, D-170, D-171 (confirmadas): mazmorras para uno (mazmorras-y-bandas.md §0). Lugar fijo (semilla del mundo); lo de adentro cambia cada día: la familia que la llena (content/dungeons.yaml), su jefe, el camino y el botín. Números propuestos por Claude: se ajustan en la beta
-  stretch: 6                 # [ES] el mapa se parte en tramos de 6 × 6 zonas; cada tramo tiene 2 o 3 entradas (D-181, D-182; en un mapa de 13 × 13, unas 10 a 12). Cambiarlo MUEVE las entradas (no borra nada: lo guardado es por héroe y por día)
-  second_chance: 1.0         # [ES] D-181: todo tramo tiene una 2.ª entrada (antes 0.5: 1 o 2). Subirla solo agrega entradas: las que había no se mueven
-  third_chance: 0.5          # [ES] D-181: probabilidad de una 3.ª entrada en el tramo ("2 o 3 por zona", entendido por tramo: E-126)
-  min_lejania: 2             # [ES] desde qué Lejanía hay entradas (nunca en el Claro). Tampoco en la guarida ni en el territorio de un campamento de jugadores; un campamento enemigo en pie tapa la entrada ese día
-  spacing: 1                 # [ES] dos entradas del mismo tramo nunca quedan pegadas (a 1 zona o menos)
-  deep_share: 0.25           # [ES] 1 de cada 4 entradas es 🌀 profunda; las demás, 🕳️ chicas
-  hint_radius: 2             # [ES] D-171: el héroe sabe que hay una entrada (🔭 la lista; D-223: el 🗺️ Mapa ya no la dibuja) si pisaste o estudiaste una zona a 2 o menos de ella; qué es (🕳️ o 🌀) lo sabes al pisar su zona o estudiarla desde la de al lado (explorar alrededor, D-107)
-  level_bonus: 1             # [ES] la mazmorra es del nivel de su zona + 1, como los campamentos enemigos
-  coin_unit: 4               # [ES] lo que suelta en monedas una pelea común de nivel 1, en promedio (4 🥉); sube 10 % por nivel como en el combate (coin_level_scale). Los cofres se cuentan en "peleas de monedas"
-  coin_level_scale: 0.1      # [ES] el mismo 10 % por nivel que usa el combate para las monedas de cada victoria
-  map_lines: 3               # [ES] cuántas entradas lista el 🗺️ Mapa debajo de los cuadritos (las más cercanas). D-223 (0.30.2): sin uso, el mapa no lista nada; queda hasta E-207
-  small:                     # [ES] 🕳️ mazmorra chica (como los delves de Elder Scrolls Online): estructura fija, recompensa modesta
-    rooms: 4                 # [ES] 4 salas y el jefe: 5 peleas, siempre las mismas cantidades (D-164)
-    fight_energy: 1          # [ES] cada pelea cuesta 1 ⚡, como una presa o un asalto (D-108): 10 ⚡ toda la mazmorra. Nunca es automática (D-114)
-    boss_hp_mult: 1.8        # [ES] el jefe: el más fuerte de la familia de hoy en ese nivel, con 80 % más de vida...
-    boss_attack_mult: 1.2    # [ES] ...y 20 % más de ataque (como el jefe de un campamento enemigo)
-    chest:                   # [ES] el cofre del jefe, una vez por mazmorra y día. Sin experiencia extra: la experiencia es la de las peleas (D-118)
-      coin_fights: 1.75      # [ES] monedas de 1.75 peleas comunes de su nivel (nivel 4: 8 🥉; nivel 40: 29 🥉)
-      materials: [2, 5]      # [ES] de 2 a 5 materiales de la familia de hoy (content/dungeons.yaml; D-165: también de otros oficios)
-      gear_chance: 0.35      # [ES] 35 % de una pieza de equipo de su nivel de CUALQUIER clase y tipo (D-165: para vender a quien la use); nunca equipo de artesano
-  deep:                      # [ES] 🌀 mazmorra profunda (como el Deep Dungeon de Final Fantasy XIV): pisos hacia abajo hasta donde aguantes. Son pisos de la mazmorra, no del mundo (D-58 sigue)
-    enter_energy: 1          # [ES] entrar (una bajada nueva) cuesta 1 ⚡ además de la primera pelea
-    fight_energy: 1          # [ES] cada pelea cuesta 1 ⚡, como en la chica
-    two_fights_chance: 0.35  # [ES] desde el piso 2, cada piso tiene 1 pelea o, con esta probabilidad, 2 (sale del día: igual para todos)
-    level_per_floor: 1       # [ES] cada piso más abajo, los enemigos suben 1 nivel...
-    hp_per_floor: 0.05       # [ES] ...y tienen 5 % más de vida...
-    attack_per_floor: 0.03   # [ES] ...y 3 % más de ataque por piso (piso 10: nivel + 9, +45 % de vida, +27 % de ataque)
-    boss_every: 5            # [ES] cada 5 pisos, la última pelea es el jefe de la familia de hoy
-    boss_hp_mult: 1.8        # [ES] el jefe de piso, encima de lo del piso: +80 % de vida...
-    boss_attack_mult: 1.2    # [ES] ...y +20 % de ataque
-    pot:                     # [ES] la bolsa de la bajada: se llena piso a piso y se cobra al salir
-      coin_fights: 0.5       # [ES] cada piso despejado suma monedas de media pelea común de su nivel
-      materials: 1           # [ES] y 1 material de la familia de hoy
-      gear_chance: 1.0       # [ES] cada piso de jefe: 100 % de una pieza de cualquier clase y tipo (D-165)
-    defeat_keep: 0.5         # [ES] si caes o huyes en una pelea, la bajada termina y te quedas con la mitad de la bolsa (lo que ganaste en cada pelea es tuyo igual). 🚪 Salir con lo ganado entre pelea y pelea se la lleva entera
-    top_listed: 3            # [ES] cuántos muestra la lista 🏆 del día de cada mazmorra profunda
+dungeons:                    # [ES] D-164, D-170, D-171 (confirmed): dungeons for one (dungeons-and-raids.md §0). fixed place (seed of the world); What's inside changes every day: the family that fills it (content/dungeons.yaml), its boss, the path and the loot. Numbers proposed by Claude: they are adjusted in the beta
+  stretch: 6                 # [ES] the map is divided into sections of 6 × 6 zones; each section has 2 or 3 entrances (D-181, D-182; on a 13 × 13 map, about 10 to 12). Changing it MOVES the entries (does not delete anything: what is saved is per hero and per day)
+  second_chance: 1.0         # [ES] D-181: every section has a 2nd entry (before 0.5: 1 or 2). Uploading it only adds entries: the existing ones do not move
+  third_chance: 0.5          # [ES] D-181: probability of a 3rd entry in the section ("2 or 3 per zone", understood by section: E-126)
+  min_lejania: 2             # [ES] from what Distance there are entries (never in the Glade). Neither in the lair nor in the territory of a player camp; a standing enemy camp covers the entrance that day
+  spacing: 1                 # [ES] two entries of the same section are never stuck (1 zone or less)
+  deep_share: 0.25           # [EN] 1 in 4 entries is 🌀 deep; the rest, 🕳️ girls
+  hint_radius: 2             # [ES] D-171: the hero knows that there is an entrance (🔭 the list; D-223: the 🗺️ Map no longer draws it) if you stepped on or studied an area 2 or less away from it; What it is (🕳️ or 🌀) you know when you step into its area or study it from the one next to you (explore around, D-107)
+  level_bonus: 1             # [ES] the dungeon is the level of its zone + 1, like the enemy camps
+  coin_unit: 4               # [ES] what a common level 1 fight drops in coins, on average (4 🥉); goes up 10% per level like in combat (coin_level_scale). Chests are counted in "coin fights"
+  coin_level_scale: 0.1      # [ES] the same 10% per level that combat uses for the coins of each victory
+  map_lines: 3               # [ES] how many entries the 🗺️ Map lists below the squares (the closest ones). D-223 (0.30.2): Unused, map lists nothing; remains until E-207
+  small:                     # [EN] 🕳️ small dungeon (like the delves of Elder Scrolls Online): fixed structure, modest reward
+    rooms: 4                 # [ES] 4 rooms and the boss: 5 fights, always the same amounts (D-164)
+    fight_energy: 1          # [ES] each fight costs 1 ⚡, like a hold or a round (D-108): 10 ⚡ the entire dungeon. It is never automatic (D-114)
+    boss_hp_mult: 1.6        # [ES] the boss: the strongest in today's family at that level, with 60% more life...
+    boss_attack_mult: 1.2    # [ES] ...and 20% more attack (as the boss of an enemy camp)
+    chest:                   # [ES] the boss chest, once per dungeon per day. Without extra experience: the experience is that of fights (D-118)
+      coin_fights: 1.5     # [ES] 1.5 coins common fights of your level (level 4: 8 🥉; level 40: 29 🥉)
+      materials: [10, 15]    # [ES] 10 to 15 materials from today's family (content/dungeons.yaml; D-165: also from other crafts)
+      gear_chance: 0.35      # [ES] 35% of a piece of equipment of your level of ANY class and type (D-165: to sell to whoever uses it); never craftsman equipment
+  deep:                      # [EN] 🌀 deep dungeon (like the Deep Dungeon in Final Fantasy XIV): floors down as far as you can last. They are floors of the dungeon, not of the world (D-58 follows)
+    enter_energy: 1          # [ES] entering (a new drop) costs 1 ⚡ in addition to the first fight
+    fight_energy: 1          # [ES] each fight costs 1 ⚡, as in the girl
+    two_fights_chance: 0.35  # [ES] from floor 2, each floor has 1 fight or, with this probability, 2 (departs day: same for all)
+    level_per_floor: 1       # [EN] each floor lower, the enemies go up 1 level...
+    hp_per_floor: 0.05       # [ES] ...and they have 5% more life...
+    attack_per_floor: 0.03   # [ES] ...and 3% more attack per floor (floor 10: level + 9, +45% health, +27% attack)
+    boss_every: 5            # [EN] every 5 floors, the last fight is the head of today's family
+    boss_hp_mult: 1.75        # [ES] the floor boss, above the floor: +75% health...
+    boss_attack_mult: 1.2    # [ES] ...and +20% attack
+    pot:                     # [ES] the drop-off bag: it is filled floor by floor and charged when leaving
+      coin_fights: 0.5       # [ES] each cleared floor adds coins for half a common fight of its level
+      materials: [15, 20]    # [ES] and 15 to 20 materials from today's family
+      gear_chance: 1.0       # [EN] each boss floor: 100% of a piece of any class and type (D-165)
+    defeat_keep: 0.5         # [ES] If you fall or flee in a fight, the descent ends and you keep half of the purse (what you won in each fight is yours anyway). 🚪 Coming out with what you have won between fights takes it all
+    top_listed: 3            # [EN] how many does the list 🏆 of the day show for each deep dungeon
 
 presence:                    # [ES] D-96 (provisional): ver a los otros jugadores de tu zona en 📍 Zona y cruzártelos al explorar o recolectar. Solo información: sin premio, sin pelea (mapa-infinito-y-viaje.md §1.13)
   minutes: 15                # [ES] un jugador "está" en la zona si tocó un botón en los últimos 15 min (o si su héroe explora, recolecta o duerme ahí, aunque tenga el chat cerrado)
@@ -225,14 +225,14 @@ hero:
   belt_slots: {pocion_vida: 3, venda: 2, pocion_mayor: 1, unguento: 2, botiquin: 1, vendaje_maestro: 1}     # [ES] cuánto cabe en el cinturón de cada cosa (D-109: 1 🍷 poción mayor, la hace la Alquimia; D-111: ungüentos, botiquín y vendaje de la Medicina)
   start_belt: {pocion_vida: 2, venda: 1}
   start_backpack: {pocion_vida: 2, venda: 2}
-  backpack_capacity: 60      # [ES] RETIRADO desde la 0.62 (D-338): ya no lo lee el motor; la mochila cuenta tipos (bloque backpack de abajo).
-                             # [ES] Era D-87: 60 de espacio, cada unidad ocupaba 1. La clave queda como historia (no se borra).
-  backpack:                  # [ES] D-338 (confirmada por el dueño el 23-oct-2026: "quiero poder farmear mucho más, aunque tarde, y que el límite sea el inventario") y D-339 (cómo se aplicó; provisional). engine/service/backpack.py
-    types: 50                # [ES] D-338: hasta 50 TIPOS de artículo distintos (recursos, pociones y remedios, comida, muebles, pergaminos, mochilas de oficio sin poner…); el equipo va aparte
-    per_type: 30             # [ES] D-338: hasta 30 unidades de cada tipo (30 × 50 = 1.500 como mucho). Una 🎒 mochila de oficio puesta lo sube a 40 o 50 para los recursos de su oficio (prof_backpacks)
-    gear_pieces: 20          # [ES] D-338/D-339: las piezas de equipo SUELTAS en la mochila van aparte, con su propio tope (cada pieza es única: durabilidad, firma, encantamiento; no se apilan). El 20 lo eligió Claude (provisional, E-288). Lo puesto y el cinturón nunca cuentan
-    prof_slots: 3            # [ES] D-338: hasta 3 mochilas de oficio puestas a la vez, de oficios distintos
-                             # [ES] D-338.4 y D-90: lo que ya tienes nunca se pierde: quien pasa un tope lo conserva todo y solo no puede sumar más de ese tipo (o tipos nuevos) hasta bajar. El botín, los hallazgos y los premios entran aunque pasen el tope
+  backpack_capacity: 60      # [ES] WITHDRAWN since 0.62 (D-338): it is no longer read by the engine; The backpack counts types (backpack block below).
+                             # [EN] Era D-87: 60 space, each unit occupied 1. The key remains as history (it is not deleted).
+  backpack:                  # [ES] D-338 (confirmed by the owner on Oct 23, 2026: "I want to be able to farm a lot more, even if it's late, and the limit is the inventory") and D-339 (how it was applied; provisional). engine/service/backpack.py
+    types: 50                # [ES] D-338: up to 50 different TYPES of items (resources, potions and remedies, food, furniture, scrolls, unused craft backpacks...); the team goes separately
+    per_type: 30             # [ES] D-338: up to 30 units of each type (30 × 50 = 1,500 at most). A 🎒 job backpack on increases it to 40 or 50 for your job resources (prof_backpacks)
+    gear_pieces: 20          # [EN] D-338/D-339: LOOSE pieces of equipment in the backpack go separately, with their own cap (each piece is unique: durability, signature, enchantment; they do not stack). The 20th was chosen by Claude (provisional, E-288). What you wear and your belt never count
+    prof_slots: 3            # [ES] D-338: up to 3 job backpacks worn at the same time, from different jobs
+                             # [ES] D-338.4 and D-90: what you already have is never lost: whoever passes a limit keeps everything and cannot add more of that type (or new types) until they go down. Loot, finds and prizes enter even if they exceed the limit
   defeat_gold_loss: 0.1
   # [ES] Experiencia total para llegar al nivel N = base × (N − 1) ^ exponent (D-78). Con toda la energía
   # cada día, el nivel 100 llega en unos 2,5 años; quien juega menos tarda más. Nivel 10 en ~18 días, 20 en ~70.
@@ -370,7 +370,7 @@ nodes:                       # [ES] D-181 (confirmada) y D-184 (provisional; nú
   map_lines: 2               # [ES] cuántos nodos lista el 🗺️ Mapa debajo de los cuadritos (los más cercanos). D-223 (0.30.2): sin uso, el mapa no lista nada; queda hasta E-207
 
 hunt:                        # [ES] D-106 (provisional): 🏹 Cazar en la zona (solo pelear: sin exploración ni recursos) y 🏹 Partida de caza con los miembros de tu campamento (cacerias.md §0). Números orientativos: se ajustan en la beta
-  energy: 2                  # [ES] D-108 (confirmada): cada presa cuesta 2 de energía, así cazar da una experiencia por ⚡ parecida a explorar y recolectar (con 1, cazar llegaría al 100 el doble de rápido). La pelea en sí no gasta (D-78). No hay presas donde el bioma no tiene peligro (el Claro) ni en la guarida del Guardián
+  energy: 1                  # [ES] D-108 (confirmada): cada presa cuesta 1 de energía, así cazar da una experiencia por ⚡ parecida a explorar y recolectar (con 1, cazar llegaría al 100 el doble de rápido). La pelea en sí no gasta (D-78). No hay presas donde el bioma no tiene peligro (el Claro) ni en la guarida del Guardián
   party:                     # [ES] la partida de caza de un campamento de jugadores: solo suma un bono y una cuenta de presas; el combate sigue de 1 contra 1
     minutes: 30              # [ES] cuánto dura desde que se convoca (reloj perezoso: se cierra cuando un miembro del campamento juega después)
     bonus_per_companion: 0.10   # [ES] +10 % de experiencia y de probabilidad de botín en cada presa por cada otro cazador de la partida presente en la zona...
@@ -378,7 +378,7 @@ hunt:                        # [ES] D-106 (provisional): 🏹 Cazar en la zona (
     prey_per_hunter: 3       # [ES] meta de presas entre todos = 3 × cazadores que se unieron (contando al menos 2)
     min_hunters: 2           # [ES] el premio del final pide al menos 2 cazadores: una partida de uno solo no lo da
     reward: {xp: 40, gold: 20}   # [ES] si juntan la meta, cada cazador con al menos 1 presa gana 40 de experiencia y 20 🥉 (chico: como una presa más)
-  batch: [2, 4, 10, 20, 40]  # [ES] D-114: con ⚔️ Peleas automáticas (⚙️ Opciones), cuánta energía gastar cazando en lote (más "todo"); cada presa cuesta hunt.energy, así 4 = 2 presas y 40 = 20. D-351 (0.63.1): el 2 = una sola presa (un 1 no alcanzaría para ninguna)
+  batch: [1, 5, 10, 20]  # [ES] D-114: con ⚔️ Peleas automáticas (⚙️ Opciones), cuánta energía gastar cazando en lote (más "todo"); cada presa cuesta hunt.energy, así 4 = 2 presas y 40 = 20. D-351 (0.63.1): el 2 = una sola presa (un 1 no alcanzaría para ninguna)
   batch_minutes: 4          # [ES] D-114: cuánto tarda cada presa del lote (8 min por ⚡, como recolectar). Cazar de a una presa, a mano, sigue siendo enseguida
 
 settlement:                  # [ES] D-98: el Claro es el campamento base y NO crece. La etapa guardada queda fija (decide la posada y las zonas del Claro); "needs" ya no se usa y queda solo como historia. No borrar: los ids de etapa son estables

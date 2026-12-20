@@ -103,10 +103,13 @@ def test_the_hero_card_shows_the_global_chat_link(service):
     url = service.content.balance["community"]["global_chat_url"]
     assert url.startswith("https://t.me/")
     card = service.act("test:1", "hero")
-    assert f"💬 Chat global de jugadores: {url}" in card.body
+    assert card.meta["global_chat_url"] == url
+    assert card.meta["global_chat_label"] == "💬 Chat global"
+    assert "💬 Chat global" in card.body
+    assert all(url not in line for line in card.body)
     service.content.balance["community"]["global_chat_url"] = ""             # empty: the line is not shown
     try:
-        assert not any("Chat global" in line for line in service.act("test:1", "hero").body)
+        assert service.act("test:1", "hero").meta["global_chat_url"] == ""
     finally:
         service.content.balance["community"]["global_chat_url"] = url
 

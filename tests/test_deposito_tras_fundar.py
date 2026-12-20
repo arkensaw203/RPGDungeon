@@ -63,7 +63,9 @@ def test_the_guild_screen_keeps_its_tools_and_the_messages_of_before(service, cl
     service.tick()
     assert service.act("test:1", "gmsg").expects_text                       # 📢 Mensaje after founding
     view = service.text("test:1", "Traigan piedra")
-    assert view.kind == "guild_chat" and "enviado" in view.notice and "💬 Lyra: Traigan piedra" in view.body
+    assert view.kind == "guild_chat" and "Enviado" in view.notice
+    assert view.body == [] and ids(view) == ["gchat"]
+    assert "💬 Lyra: Traigan piedra" in service.act("test:1", "gchat").body
     got = pushes(service, "test:2", "gremio_message")
     assert got and "💬 Lyra: Traigan piedra" in got[0].body
     lines = [line for line in service.act("test:1", "gmembers").body if line.startswith("/m")]

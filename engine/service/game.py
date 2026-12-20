@@ -1318,8 +1318,10 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return view
         if hero is not None:
             sent = self._guild_chat(hero, text)          # D-285: in a guild, loose text is a message to all of it
+            if sent:
+                return self._guild_chat_sent_view(sent)
             view = self.view(account_id)
-            view.notice = sent or self._join([self.texts.t("common.use_buttons"), self.texts.t("dudas.write_hint")])
+            view.notice = self._join([self.texts.t("common.use_buttons"), self.texts.t("dudas.write_hint")])
             return view
         pending = self.store.get("pending", account_id) or {"stage": "name"}
         name = " ".join(text.split())
@@ -12490,7 +12492,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                  t.t("gremio.code_line", code=self.player_code(hero.id))]        # D-280: 🆔 your player code, for /inv_<code>
         chat_url = str((self.content.balance.get("community") or {}).get("global_chat_url") or "").strip()
         if chat_url:                                    # D-350 (0.63.1): 💬 the players' global chat
-            body.append(t.t("hero_card.global_chat", url=chat_url))
+            body.append(t.t("hero_card.global_chat"))
         body += self._tutorial_hint(hero)
         actions = [Action(id="bag", label=t.t("bag.button_new" if hero.gear_new else "menu.bag")),
                    Action(id="talents", label=t.t("talents.button", n=hero.points)),
@@ -12499,7 +12501,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                    Action(id="hjournal", label=t.t("hero_card.journal_button")),     # E-130; D-259: back goes to 👤
                    Action(id="origin", label=t.t("hero_card.origin_button"))]        # E-131: chosen whenever you want
         return View(kind="hero", title=t.t("hero.title"), body=body, actions=actions[:HUB_BUTTONS],
-                    meta={"invite_code": self.invite_code(hero.id)})
+                    meta={"invite_code": self.invite_code(hero.id), "global_chat_url": chat_url,
+                          "global_chat_label": t.t("hero_card.global_chat")})
 
     def _hero_trades_line(self, hero: Hero) -> str:
         """⚒️ Oficios on the hero card: how many you started and your best one (rank), with /oficios (D-192)."""

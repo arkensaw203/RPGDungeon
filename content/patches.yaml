@@ -1302,3 +1302,18 @@ v0_64_2:
   notes_en:
     - "Made the deposit menu more readable."
 
+
+v0_64_3:
+  version: "0.64.3"
+  title: "⚔️ Lost Realms 0.64.3: Optimizaciones"
+  title_en: "⚔️ Lost Realms 0.64.3: Optimizations"
+  notes:
+    - "Se han incrementado drásticamente las recompensas de las mazmorras y los campamentos enemigos."
+    - "Se redujo la energía de caza de 2 a 1."
+    - "sistema de respuesta simplificado para el chat de hermandad."
+    - "menú de héroe optimizado."
+  notes_en:
+    - "Drastically increased the rewards of dungeons and enemy camps."
+    - "Decreased the hunt energy from 2 to 1."
+    - "simplified reply system for guild chat."
+    - "optimized hero menu."

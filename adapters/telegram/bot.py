@@ -65,7 +65,7 @@ from aiogram.enums import ChatType
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError, TelegramMigrateToChat
 from aiogram.filters import CommandStart
 from aiogram.types import (BufferedInputFile, CallbackQuery, ChatMemberUpdated, InlineKeyboardButton, InlineKeyboardMarkup,
-                           KeyboardButton, Message, ReplyKeyboardMarkup, User)
+                           KeyboardButton, LinkPreviewOptions, Message, ReplyKeyboardMarkup, User)
 
 from adapters import feedback_desk, reports
 from adapters.storage import SqliteStore
@@ -92,6 +92,7 @@ FLOOD_MAX_UPDATES = 20                   # ...more messages or buttons than this
 FLOOD_NOTICE_SECONDS = 60                # the "you are going too fast" notice, at most once a minute per player
 REPORT_RETRY_SECONDS = 3600              # a report Telegram refused is tried again an hour later, not every tick
 TOKEN_RE = re.compile(r"^\d{6,12}:[A-Za-z0-9_-]{30,}$")
+LINK_PREVIEW = LinkPreviewOptions(is_disabled=True)
 
 
 def clean_token(raw: str) -> str:
@@ -238,7 +239,8 @@ def in_group(query: CallbackQuery) -> bool:
 
 async def send_view(bot: Bot, chat_id: int, view: View) -> None:
     """Send a view as a new message. [ES] Qué hace: manda una vista como mensaje nuevo. La llaman: manejadores y avisos. Si cambia, afecta: los mensajes del bot."""
-    await bot.send_message(chat_id, render_text(view), reply_markup=render_keyboard(view))
+    await bot.send_message(chat_id, render_text(view), reply_markup=render_keyboard(view),
+                           link_preview_options=LINK_PREVIEW)
 
 
 def register(dp: Dispatcher, service: GameService) -> None:
@@ -260,7 +262,8 @@ def register(dp: Dispatcher, service: GameService) -> None:
             await query.answer("—")
             return
         try:
-            await query.message.edit_text(feedback_desk.card(note), reply_markup=desk_keyboard(note))
+            await query.message.edit_text(feedback_desk.card(note), reply_markup=desk_keyboard(note),
+                                          link_preview_options=LINK_PREVIEW)
         except TelegramBadRequest as error:
             if "not modified" not in str(error):
                 log.exception("could not edit feedback card %s", parsed[0])
@@ -294,9 +297,11 @@ def register(dp: Dispatcher, service: GameService) -> None:
         parts = (message.text or "").split(maxsplit=1)
         if len(parts) == 2 and parts[1].startswith("ref_"):
             service.register_referral(account, parts[1][4:])
-        await message.answer("🌅 Lost Realms", reply_markup=menu_keyboard(service, account))
+        await message.answer("🌅 Lost Realms", reply_markup=menu_keyboard(service, account),
+                             link_preview_options=LINK_PREVIEW)
         view = service.view(account)
-        await message.answer(render_text(view), reply_markup=render_keyboard(view))
+        await message.answer(render_text(view), reply_markup=render_keyboard(view),
+                             link_preview_options=LINK_PREVIEW)
 
     @dp.message(F.text, F.chat.type == ChatType.PRIVATE)
     async def on_text(message: Message) -> None:
@@ -311,28 +316,33 @@ def register(dp: Dispatcher, service: GameService) -> None:
         elif word in commands and len(words) == 1:
             view = service.act(account, commands[word])
         elif message.text == MENU_LABEL:
-            await message.answer("🌅 Lost Realms", reply_markup=menu_keyboard(service, account))
+            await message.answer("🌅 Lost Realms", reply_markup=menu_keyboard(service, account),
+                                 link_preview_options=LINK_PREVIEW)
             view = service.view(account)
         elif message.text.startswith("/"):
             view = service.text(account, message.text)      # D-117: /bio <texto>, /saludar <nombre>... (unknown ones show the game)
         else:
             view = service.text(account, message.text)
-        await message.answer(render_text(view), reply_markup=render_keyboard(view))
+        await message.answer(render_text(view), reply_markup=render_keyboard(view),
+                             link_preview_options=LINK_PREVIEW)
         if view.meta.get("menu_changed"):          # D-250: a new language also changes the bottom keyboard
-            await message.answer("🌅 Lost Realms", reply_markup=menu_keyboard(service, account))
+            await message.answer("🌅 Lost Realms", reply_markup=menu_keyboard(service, account),
+                                 link_preview_options=LINK_PREVIEW)
 
     @dp.callback_query(lambda query: not in_group(query))
     async def on_button(query: CallbackQuery) -> None:
         account = account_of(query.from_user.id)
         view = service.act(account, query.data or "")
         try:
-            await query.message.edit_text(render_text(view), reply_markup=render_keyboard(view))
+            await query.message.edit_text(render_text(view), reply_markup=render_keyboard(view),
+                                          link_preview_options=LINK_PREVIEW)
         except TelegramBadRequest as error:
             if "not modified" not in str(error):
                 await send_view(query.bot, query.from_user.id, view)
         await answer_button(query)                 # D-350: a press that waited while the bot was down is not an error
         if view.meta.get("menu_changed"):          # D-250: a new language also changes the bottom keyboard
-            await query.bot.send_message(query.from_user.id, "🌅 Lost Realms", reply_markup=menu_keyboard(service, account))
+            await query.bot.send_message(query.from_user.id, "🌅 Lost Realms", reply_markup=menu_keyboard(service, account),
+                                         link_preview_options=LINK_PREVIEW)
 
 
 async def notifier(bot: Bot, service: GameService) -> None:
@@ -439,7 +449,8 @@ async def send_reports(bot: Bot, service: GameService) -> None:
         text = feedback_desk.card(note)                 # D-275: the card with its @, type, priority, step and buttons
         markup = desk_keyboard(note) if note.get("id") else None
         try:
-            sent = await post_to_reports(lambda chat, text=text, markup=markup: bot.send_message(chat, text, reply_markup=markup))
+            sent = await post_to_reports(lambda chat, text=text, markup=markup: bot.send_message(
+                chat, text, reply_markup=markup, link_preview_options=LINK_PREVIEW))
             if note.get("id") and sent is not None and getattr(sent, "message_id", None):
                 service.feedback_posted(str(note["id"]), sent.chat.id, sent.message_id)
         except Exception:
@@ -482,7 +493,8 @@ async def announce_patch(bot: Bot, service: GameService) -> None:
         if view is None:
             continue
         try:
-            await bot.send_message(int(account_id[3:]), render_text(view), reply_markup=menu_keyboard(service, account_id))
+            await bot.send_message(int(account_id[3:]), render_text(view), reply_markup=menu_keyboard(service, account_id),
+                                   link_preview_options=LINK_PREVIEW)
             sent += 1
         except Exception:  # blocked the bot, deleted account, etc.
             log.info("could not announce to %s", account_id)

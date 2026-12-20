@@ -50,6 +50,7 @@ def test_loose_text_reaches_the_whole_guild_before_a_camp(service):
     service.tick()
     view = service.text("test:1", "  Nos vemos en el  bosque ")
     assert "Enviado a tu gremio (1 compañero)" in view.notice
+    assert view.kind == "guild_chat" and view.body == [] and [a.id for a in view.actions] == ["gchat"]
     got = pushes(service, "test:2", "gremio_message")
     assert got and got[0].title == "📢 Guild Lobos Grises" and "💬 Lyra: Nos vemos en el bosque" in got[0].body
     assert [a.id for a in got[0].actions] == ["gchat"]                            # D-302: the push opens 📢 Chat
@@ -71,6 +72,7 @@ def test_loose_text_reaches_the_camp_once_it_is_founded(service):
     service.tick()
     view = service.text("test:2", "¿Quién trae piedra?")
     assert "Enviado a tu gremio (1 compañero)" in view.notice
+    assert view.kind == "guild_chat" and view.body == [] and [a.id for a in view.actions] == ["gchat"]
     got = pushes(service, "test:1", "gremio_message")
     assert got and "Roca Alta" in got[0].title and "💬 Bram: ¿Quién trae piedra?" in got[0].body
     guild = text(service.act("test:1", "gchat"))

@@ -1604,14 +1604,21 @@ class GremioMixin:
                     body=[t.t("gremio.msg_ask", n=int(self._gremio_cfg().get("message_max_chars", 200)))], expects_text=True,
                     actions=[Action(id="gchat", label=t.t("gremio.cancel"))])
 
+    def _guild_chat_sent_view(self, sent: str | None) -> View:
+        """A message-send confirmation with a single button back to 📢 Chat."""
+        t = self.texts
+        notice = sent if sent is not None else t.t("gremio.chat_sent", n=0)
+        return View(kind="guild_chat", title=t.t("guildmenu.chat_title"), body=[],
+                    actions=[Action(id="gchat", label=t.t("guildmenu.chat_button"))], notice=notice)
+
     def _gremio_post(self, hero: Hero, text: str) -> View:
         """Send a 📢 message: cut to gremio.message_max_chars, kept with the last gremio.messages_kept, pushed to every member.
 
         [ES]
         Qué hace: manda el texto a cada miembro (_push_each: el título les llega en su idioma; el texto es del jugador) y lo
         guarda con los últimos gremio.messages_kept (50 desde D-302). Lo que pasa del largo se corta con "…". D-291 (0.39):
-        después de fundar también (va a los miembros del campamento, por _guild_chat). D-302 (0.39.4): vuelve a 📢 Chat, con
-        tu mensaje al final. La llama: _gremio_text.
+        después de fundar también (va a los miembros del campamento, por _guild_chat). Devuelve solo la confirmación y un
+        botón para abrir 📢 Chat. La llama: _gremio_text.
         Si cambia, afecta: tests/test_gremio_desde_el_inicio.py, tests/test_deposito_tras_fundar.py y
         tests/test_submenus_campamento_gremio.py.
         """
@@ -1622,8 +1629,8 @@ class GremioMixin:
             return self._guild_view(hero)
         if not " ".join(text.split()):
             return self._gremio_msg_ask(hero)
-        self._guild_chat(hero, text)
-        return self._guild_chat_view(hero, notice=t.t("gremio.msg_sent"))
+        sent = self._guild_chat(hero, text)
+        return self._guild_chat_sent_view(sent)
 
     def _chat_muted(self, account_id: str) -> bool:
         """True when this player turned off the pushes of the guild chat (prefs "chat_mute", D-350).
