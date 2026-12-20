@@ -99,10 +99,12 @@ def test_the_bot_posts_the_card_and_the_team_moves_it_only_in_the_reports_chat(s
     asyncio.run(tg.send_reports(poster, service))
     card = poster.calls[0]
     assert card.chat_id == REPORTS and "🐞 Error" in card.text and card.reply_markup.inline_keyboard[1][0].callback_data == "fbo:1:next"
+    assert card.link_preview_options.is_disabled
     msg = message("supergroup", "card", chat_id=REPORTS)
     query = CallbackQuery(id="d1", from_user=user(), chat_instance="c", message=msg, data="fbo:1:next")
     fake = feed(service, Update(update_id=10, callback_query=query))
-    assert any(isinstance(c, EditMessageText) and "👀 Visto" in c.text for c in fake.calls)
+    edited = next(c for c in fake.calls if isinstance(c, EditMessageText) and "👀 Visto" in c.text)
+    assert edited.link_preview_options.is_disabled
     assert service.feedback_note("1")["status"] == "seen"
     elsewhere = message("supergroup", "card", chat_id=-100777)
     query = CallbackQuery(id="d2", from_user=user(), chat_instance="c", message=elsewhere, data="fbo:1:next")

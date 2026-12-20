@@ -38,9 +38,24 @@ def render_text(view: View) -> str:
         parts.append(f"<i>{html.escape(view.notice)}</i>")
         parts.append("")
     parts.append(f"<b>{html.escape(view.title)}</b>")
-    parts.extend(html.escape(line) for line in view.body)
+    global_chat_url = str(view.meta.get("global_chat_url") or "").strip()
+    global_chat_label = str(view.meta.get("global_chat_label") or "").strip()
+    global_chat_link = None
+    if global_chat_url.startswith("https://t.me/") and global_chat_label:
+        global_chat_link = (
+            f'<a href="{html.escape(global_chat_url, quote=True)}">{html.escape(global_chat_label)}</a>'
+        )
+    link_rendered = False
+    for line in view.body:
+        if global_chat_link and line == global_chat_label:
+            parts.append(global_chat_link)
+            link_rendered = True
+        else:
+            parts.append(html.escape(line))
     if view.meta.get("invite_code") and BOT_USERNAME[0]:
         parts.append(f"🔗 https://t.me/{BOT_USERNAME[0]}?start=ref_{view.meta['invite_code']}")
+    if global_chat_link and not link_rendered:
+        parts.append(global_chat_link)
     text = "\n".join(parts)
     if len(text) > MAX_TEXT:
         text = text[: MAX_TEXT - 1] + "…"

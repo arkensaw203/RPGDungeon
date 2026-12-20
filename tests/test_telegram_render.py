@@ -12,6 +12,25 @@ def test_render_limits_and_rows():
     assert [len(row) for row in keyboard.inline_keyboard] == [2, 2, 1]
 
 
+def test_global_chat_link_uses_a_safe_telegram_html_anchor():
+    view = View(kind="hero", title="Hero", meta={
+        "global_chat_url": 'https://t.me/+join?x="value"',
+        "global_chat_label": "💬 Global chat <open>",
+    }, body=["💬 Global chat <open>"])
+    rendered = render_text(view)
+
+    assert '<a href="https://t.me/+join?x=&quot;value&quot;">💬 Global chat &lt;open&gt;</a>' in rendered
+    assert rendered.count("Global chat") == 1
+    without_label = View(kind="hero", title="Hero", meta={
+        "global_chat_url": "https://t.me/+join",
+        "global_chat_label": "💬 Global chat",
+    })
+    assert '<a href="https://t.me/+join">💬 Global chat</a>' in render_text(without_label)
+    for url in ("", "http://t.me/+join", "https://t.me.evil/+join", "https://example.com/"):
+        invalid = View(kind="hero", title="Hero", meta={"global_chat_url": url, "global_chat_label": "Global chat"})
+        assert "Global chat" not in render_text(invalid)
+
+
 def test_clean_token():
     from adapters.telegram.bot import TOKEN_RE, clean_token
     good = "8786913287:AAH" + "x" * 32

@@ -18,9 +18,10 @@ from datetime import datetime, timezone
 import pytest
 from aiogram import Bot, Dispatcher
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.methods import AnswerCallbackQuery, SendDocument, SendMessage
+from aiogram.methods import AnswerCallbackQuery, EditMessageText, SendDocument, SendMessage
 from aiogram.types import CallbackQuery, Chat, Message, Update, User
 from conftest import make_hero
+from engine.messaging import View
 
 from adapters.telegram import bot as tg
 from adapters.telegram import render
@@ -99,7 +100,30 @@ def test_a_game_button_in_a_group_does_not_play(service):
 
 def test_the_private_chat_still_plays(service):
     fake = feed(service, Update(update_id=3, message=message("private", "/start")))
-    assert any(isinstance(c, SendMessage) and c.text == "🌅 Lost Realms" for c in fake.calls)
+    sent = [c for c in fake.calls if isinstance(c, SendMessage)]
+    assert any(c.text == "🌅 Lost Realms" for c in sent)
+    assert sent and all(c.link_preview_options.is_disabled for c in sent)
+
+
+def test_send_view_disables_link_previews():
+    fake = FakeBot()
+    view = View(kind="hero", title="Hero", body=["https://t.me/example"])
+
+    asyncio.run(tg.send_view(fake, 42, view))
+
+    assert len(fake.calls) == 1 and isinstance(fake.calls[0], SendMessage)
+    assert fake.calls[0].link_preview_options.is_disabled
+
+
+def test_game_view_edit_disables_link_previews(service):
+    make_hero(service, "tg:42", "Lyra")
+    old = message("private", "old")
+    query = CallbackQuery(id="q1", from_user=user("en"), chat_instance="c", message=old, data="hero")
+
+    fake = feed(service, Update(update_id=4, callback_query=query))
+
+    edited = next(c for c in fake.calls if isinstance(c, EditMessageText))
+    assert edited.link_preview_options.is_disabled
 
 
 def test_the_notice_speaks_the_players_language(service):

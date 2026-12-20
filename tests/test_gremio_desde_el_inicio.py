@@ -251,7 +251,8 @@ def test_messages_go_to_every_member_in_their_language_and_the_last_ones_stay(se
     ask = service.act("test:1", "gmsg")
     assert ask.expects_text
     view = service.text("test:1", "¡Nos vemos en el bosque!  " + "x" * 300)
-    assert view.kind == "guild_chat" and "enviado" in view.notice     # D-302: back to 📢 Chat
+    assert view.kind == "guild_chat" and "Enviado" in view.notice
+    assert view.body == [] and ids(view) == ["gchat"]                  # confirmation only; open history separately
     got = pushes(service, "test:2", "gremio_message")
     assert got and got[0].title == "📢 Guild Lobos Grises" and "Lyra: ¡Nos vemos en el bosque!" in got[0].body[0]
     cap = service.content.balance["gremio"]["message_max_chars"]

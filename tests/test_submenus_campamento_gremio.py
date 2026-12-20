@@ -206,7 +206,9 @@ def test_chat_shows_the_last_day_capped_newest_last_with_the_write_button(servic
     assert "No hay mensajes del último día." in service.act("test:1", "gchat").body
     assert service.act("test:1", "gmsg").actions[0].id == "gchat"                # ❌ Cancelar goes back to 📢 Chat
     view = service.text("test:1", "Traigan piedra")
-    assert view.kind == "guild_chat" and "💬 Lyra: Traigan piedra" in view.body
+    assert view.kind == "guild_chat" and "Enviado a tu gremio (1 compañero)" in view.notice
+    assert view.body == [] and ids(view) == ["gchat"]
+    assert "💬 Lyra: Traigan piedra" in service.act("test:1", "gchat").body
     assert service.content.balance["gremio"]["messages_kept"] == 50
 
 
