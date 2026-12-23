@@ -25,7 +25,7 @@ guildmenu:                     # [ES] D-302: los submenús de 🛡️ Gremio (an
   requests_line: "🙋 {n} {n|solicitud espera|solicitudes esperan}: míralas en 👥 Miembros."
   funds_button: "💰 Fondos del campamento"
   funds_title: "💰 Fondos del campamento"
-  funds_intro: "💰 El fondo alimenta las obras activas del campamento: cada una toma de aquí lo que le falta, primero la que se activó antes."
+  funds_intro: "💰 El fondo alimenta primero las obras activas; también reserva para agrandar el territorio y ⏫ Siguiente nivel."
   funds_works: "🔨 {n} {n|obra activa|obras activas} ahora."
   gfunds_button: "💰 Fondo del gremio"
   gfunds_title: "💰 Fondo del gremio"

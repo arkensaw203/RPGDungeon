@@ -243,7 +243,7 @@ def fund_draw(recipe: dict[str, Any], carried: dict[str, int], fund: dict[str, i
 
     [ES]
     Qué hace: D-322 (0.47, el 💰 fondo del gremio para los oficios): la receta toma primero de la mochila y lo que falta, del
-    fondo (lo que sobra después de las obras y del siguiente nivel, que le pasa el servicio). Devuelve material → unidades que
+    fondo (lo que sobra después de las obras, el territorio y el siguiente nivel, que le pasa el servicio). Devuelve material → unidades que
     pondría el fondo; si el fondo no alcanza, pone lo que tiene (lo que sigue faltando lo dice missing_for con la mochila y el
     fondo juntos). La llaman: GameService (_station_view, _recipe_view, _make, por _fund_pool) y max_times.
     Si cambia, afecta: cuánto se toma del fondo del gremio al refinar o fabricar en el campamento.

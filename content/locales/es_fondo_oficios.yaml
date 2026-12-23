@@ -9,17 +9,17 @@
 
 fcraft:                        # [ES] D-322: el fondo del gremio para los oficios
   # ---- 💰 Fondos del campamento (🛡️ Gremio → 💰 Fondos)
-  state_open: "🛠️ Fondo para oficios: 🔓 abierto. Lo que sobra después de las obras activas y del ⏫ siguiente nivel lo usan los miembros al refinar y fabricar en las estaciones del campamento, hasta {cap} por día cada uno (hoy usaste {used})."
-  state_closed: "🛠️ Fondo para oficios: 🔒 cerrado. Solo alimenta las obras y el ⏫ siguiente nivel; el fundador o un 🤝 asistente lo abre aquí."
-  reserved: "🏗️ Guardado para las obras y el nivel: {items}"
+  state_open: "🛠️ Fondo para oficios: 🔓 abierto. Lo que sobra después de las obras, el territorio y ⏫ Siguiente nivel lo usan los miembros al refinar y fabricar en las estaciones del campamento, hasta {cap} por día cada uno (hoy usaste {used})."
+  state_closed: "🛠️ Fondo para oficios: 🔒 cerrado. Solo alimenta las obras y reserva para el territorio y ⏫ Siguiente nivel; el fundador o un 🤝 asistente lo abre aquí."
+  reserved: "🏗️ Guardado para las obras, el territorio y el nivel: {items}"
   free: "🛠️ Sobra para oficios: {items}"
-  free_none: "🛠️ Para oficios no sobra nada: todo es para las obras y el nivel."
+  free_none: "🛠️ Para oficios no sobra nada: todo está reservado para las obras, el territorio y el nivel."
   close_button: "🔒 Cerrar para oficios"
   open_button: "🔓 Abrir para oficios"
   log_button: "📜 Quién usó qué"
   only_managers: "🔒 Solo el fundador o un 🤝 asistente abre o cierra el fondo para oficios."
   opened: "🔓 Abriste el fondo para oficios: los miembros pueden usar lo que sobra en las estaciones del campamento."
-  closed: "🔒 Cerraste el fondo para oficios: ahora solo alimenta las obras y el siguiente nivel."
+  closed: "🔒 Cerraste el fondo para oficios: ahora solo alimenta las obras y reserva para el territorio y el siguiente nivel."
   # ---- 📜 Quién usó qué
   log_title: "📜 Quién usó qué"
   log_intro: "Lo que cada miembro tomó del fondo para sus oficios y quién lo abrió o cerró, lo más nuevo arriba (los últimos {n})."

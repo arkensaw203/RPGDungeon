@@ -43,7 +43,7 @@ Todavía no se escribe código. Este documento fija **cómo se va a partir el ju
 | M21 | **Simulador de balance** | Corre specs contra escenarios fijos | [Balance](../03-personaje/balance.md) |
 | M22 | **Pagos** | Medios de pago enchufables (Telegram Stars, pasarela web, tiendas), aislados del resto: el motor solo recibe "compra confirmada" | [Monetización](../07-economia/monetizacion.md) |
 | M23 | **Anti-trampas** | Multicuentas, bots, comercio sospechoso | [Seguridad](seguridad-y-anti-trampas.md) |
-| M24 | **Construcción** | Parcelas, planos, obras por jornadas, casas, edificios de organizaciones, defensa | [09 · Construcción](../09-construccion/README.md) |
+| M24 | **Construcción** | Parcelas, planos, obras por jornadas, casas, edificios de organizaciones, defensa. En el juego (D-354): el fondo del campamento paga el crecimiento del territorio después de reservar las obras | [09 · Construcción](../09-construccion/README.md) |
 | M25 | **Propiedad** | Puestos, locales, licencias, subastas, tasas, crédito | [Propiedad y concesiones](../07-economia/propiedad-y-concesiones.md) |
 
 **Adaptadores:** bot de Telegram · cliente web (la **Mini App** de Telegram es este mismo cliente web abierto dentro de Telegram, no un adaptador aparte) · app móvil (D-41) · API pública de solo lectura (para herramientas de la comunidad, como la que tuvo Chat Wars) · panel de administración.

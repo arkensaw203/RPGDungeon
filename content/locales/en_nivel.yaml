@@ -62,7 +62,9 @@ lvlall:
 territory:
   title: "🗺️ Expand territory"
   header: "🗺️ Your camp takes {zones} of the {cap} zones its stage ({stage}) allows."
-  cost: "Each new zone costs {items}, from your backpack."
+  cost: "Each new zone costs {items}, from the camp fund."
+  fund_available: "💰 Available for expansion after the active-works reserve: {items}."
+  fund_missing: "💰 The camp fund is short for expansion by: {items}."
   hint: "Look at the resources you know in each one: choose wisely."
   managers_only: "🤝 The founder or an assistant chooses the direction."
   at_cap: "You reached your level's zone cap: go up a level to expand more."
@@ -80,8 +82,9 @@ territory:
   more: "➡️ More zones"
   page: "Page {n} of {total}"
   grown: "🗺️ The territory grew to the {dir}! It now has {zones} of {cap} zones (added ({x}, {y}))."
+  grown_fund: "🗺️ The territory grew to the {dir}! It now has {zones} of {cap} zones (added ({x}, {y})). The camp fund paid {items}."
   grown_push: "🗺️ {hero} expanded {camp} to the {dir}: added ({x}, {y}) and it has {zones} of {cap} zones."
-  info_line: "🗺️ Expanding the territory adds 1 neighbouring zone (up to {cap} at this stage) and costs {items}."
+  info_line: "🗺️ Expanding the territory adds 1 neighbouring zone (up to {cap} at this stage) and costs {items} from the camp fund."
   dir:
     n: "⬆️ North"
     ne: "↗️ Northeast"

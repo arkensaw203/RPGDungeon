@@ -113,7 +113,7 @@ def test_a_state_per_work_and_a_retired_work_is_skipped(service):
 def test_it_fills_in_as_any_member_gives_and_the_fund_goes_first(service):
     camp_with(service, "Bram")
     data = record(service)
-    data["fund"] = {"madera": 10}
+    data["fund"] = {"madera": 25}                     # 15 stay reserved for the next territory zone
     service.store.put("upgrades", KEY, data)
     place(service, "test:2", 6, 0, backpack={"piedra": 5})          # Bram is a common member: he gives too
     merit = service._load("test:2").merit
@@ -122,7 +122,7 @@ def test_it_fills_in_as_any_member_gives_and_the_fund_goes_first(service):
     assert "🤲 Aportaste 🪨 Piedra ×5 a ⏫ Nivel 2" in view.notice and "🏗️ Construcción +5" in view.notice
     assert "▫️ 🪵 Madera: 10 de 30 (faltan 20)" in view.body and "▫️ 🪨 Piedra: 5 de 20 (faltan 15)" in view.body
     assert record(service)["levelup"] == {"to": 2, "given": {"madera": 10, "piedra": 5}, "chests": 0}
-    assert record(service)["fund"] == {} and service._load("test:2").backpack == {}
+    assert record(service)["fund"] == {"madera": 15} and service._load("test:2").backpack == {}
     assert service._load("test:2").merit > merit
     view = service.act("test:2", "lvlgive")                          # nothing left to give: it says what is missing
     assert view.notice == "No llevas nada de lo que falta: 🪵 Madera ×20 · 🪨 Piedra ×15 · 🧵 Fibra ×10."
@@ -286,15 +286,15 @@ def test_a_deposit_from_far_away_fills_the_next_level_and_levels_it_up(service):
     # Depositar también llena ⏫ Siguiente nivel (después de las obras activas), y con lo último el campamento sube solo
     camp_with(service, "Bram")
     build(service, "fogon", "empalizada")
-    place(service, "test:2", 12, -3, backpack={"madera": 35, "piedra": 20, "fibra": 10})      # far away
+    place(service, "test:2", 12, -3, backpack={"madera": 50, "piedra": 30, "fibra": 15})      # far away; includes the territory reserve
     pushes(service, "test:1")
     view = service.text("test:2", fund_code(service, "madera"))
     assert "💰 El fondo puso 🪵 Madera ×30 en ⏫ Nivel 2." in view.notice
-    assert record(service)["levelup"]["given"] == {"madera": 30} and record(service)["fund"] == {"madera": 5}
+    assert record(service)["levelup"]["given"] == {"madera": 30} and record(service)["fund"] == {"madera": 20}
     service.text("test:2", fund_code(service, "piedra"))
     view = service.text("test:2", fund_code(service, "fibra"))
     assert camp(service)["level"] == 2 and "⏫ ¡Roca Alta subió a nivel 2 (campamento)!" in view.notice
-    assert "levelup" not in record(service) and record(service)["fund"] == {"madera": 5}       # nothing carried to level 3
+    assert "levelup" not in record(service) and record(service)["fund"] == {"madera": 20, "piedra": 10, "fibra": 5}
     told = pushes(service, "test:1", "camp_news")
     assert told and "Bram subió Roca Alta a nivel 2 (campamento)" in told[0].body[0]
 

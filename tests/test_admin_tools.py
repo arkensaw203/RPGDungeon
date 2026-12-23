@@ -3,6 +3,7 @@
 from engine.core import MemoryStore
 from engine.service import GameService
 from engine.hero import hero_stats, xp_for_level
+from engine.professions import xp_for_rank
 from conftest import make_hero
 
 
@@ -18,6 +19,7 @@ def test_admin_command_is_registered_and_help_works_without_a_hero(content, cloc
 
     assert view.body == [service.texts.t("admin.help")]
     assert "/admin energy" in view.body[0]
+    assert "/admin prof" in view.body[0]
     assert service.store.get("hero", "admin:1") is None
 
 
@@ -33,6 +35,115 @@ def test_non_admin_is_denied_without_changing_hero(content, clock):
     view = service.act("player:1", "admin")
     assert view.notice == service.texts.t("admin.denied")
     assert service.store.get("hero", "player:1") == before
+    view = service.text("player:1", "/admin prof herreria 20")
+    assert view.notice == service.texts.t("admin.denied")
+    assert service.store.get("hero", "player:1") == before
+
+
+def test_admin_sets_profession_rank_for_self_and_learns_non_auto_professions(content, clock):
+    service = admin_service(content, clock)
+    make_hero(service, account="admin:1")
+    rank = 25
+    formula = content.balance["professions"]["rank_formula"]
+
+    view = service.text("admin:1", f"/admin prof herreria {rank}")
+
+    hero = service._load("admin:1")
+    assert hero.professions["herreria"] == xp_for_rank(formula, rank)
+    assert service._prof_rank(hero, "herreria") == rank
+    assert "herreria" in hero.learned
+    assert view.notice == service.texts.t(
+        "admin.prof_set", hero="Lyra", name=service._prof_name("herreria"), rank=rank
+    )
+
+
+def test_admin_sets_profession_rank_by_player_code(content, clock):
+    service = admin_service(content, clock)
+    make_hero(service, account="player:1", name="Bram")
+    code = service.player_code("player:1")
+    rank = 50
+    formula = content.balance["professions"]["rank_formula"]
+
+    view = service.text("admin:1", f"/admin prof herreria {rank} {code}")
+
+    hero = service._load("player:1")
+    assert hero.professions["herreria"] == xp_for_rank(formula, rank)
+    assert service._prof_rank(hero, "herreria") == rank
+    assert "herreria" in hero.learned
+    assert service.store.get("hero", "admin:1") is None
+    assert view.notice == service.texts.t(
+        "admin.prof_set", hero="Bram", name=service._prof_name("herreria"), rank=rank
+    )
+
+
+def test_admin_explorer_master_title_is_granted_once_and_lowering_keeps_profession_state(content, clock):
+    service = admin_service(content, clock)
+    make_hero(service, account="admin:1")
+    explorer = service._explorer_cfg()
+    explorer_pid = explorer["profession"]
+    master_rank = int(explorer["ranks"]["master"])
+    explorer_title = explorer["title"]
+    assert explorer_title == "gran_explorador"
+
+    service.text("admin:1", f"/admin prof {explorer_pid} {master_rank}")
+    service.text("admin:1", f"/admin prof {explorer_pid} {master_rank}")
+    hero = service._load("admin:1")
+    assert hero.titles.count(explorer_title) == 1
+    assert explorer_pid not in hero.learned
+    assert len([entry for entry in hero.journal if entry.get("k") == "title"
+                and entry.get("v", {}).get("t") == explorer_title]) == 1
+    service.text("admin:1", f"/admin prof {explorer_pid} 50")
+    hero = service._load("admin:1")
+    assert service._prof_rank(hero, explorer_pid) == 50
+    assert hero.titles.count(explorer_title) == 1
+
+    pid = "herreria"
+    held_specs = [spec["id"] for spec in content.professions["specs"][pid][:2]]
+    hero.learned.append(pid)
+    hero.professions[pid] = xp_for_rank(content.balance["professions"]["rank_formula"], 80)
+    hero.prof_titles[pid] = "oficial"
+    hero.prof_specs[pid] = held_specs
+    hero.spec_xp[held_specs[0]] = 123
+    hero.recipe_books.append(f"{pid}:25")
+    service._save(hero)
+
+    service.text("admin:1", f"/admin prof {pid} 50")
+    lowered = service._load("admin:1")
+    assert service._prof_rank(lowered, pid) == 50
+    assert lowered.prof_titles[pid] == "oficial"
+    assert lowered.prof_specs[pid] == held_specs
+    assert lowered.spec_xp[held_specs[0]] == 123
+    assert f"{pid}:25" in lowered.recipe_books
+
+
+def test_admin_rejects_invalid_profession_commands_without_mutation(content, clock):
+    service = admin_service(content, clock)
+    make_hero(service, account="admin:1")
+    before = service.store.get("hero", "admin:1")
+
+    cases = (
+        ("/admin prof missing 10", service.texts.t("admin.bad_profession")),
+        ("/admin prof comercio 10", service.texts.t("admin.bad_profession")),
+        ("/admin prof herreria 0", service.texts.t("admin.range_error", min=1, max=100)),
+        ("/admin prof herreria 101", service.texts.t("admin.range_error", min=1, max=100)),
+        ("/admin prof herreria nope", service.texts.t("admin.bad_number")),
+        ("/admin prof herreria 20 1234", service.texts.t("admin.bad_target")),
+        ("/admin prof herreria 20 extra extra", service.texts.t("admin.bad_arguments")),
+    )
+    for command, expected in cases:
+        view = service.text("admin:1", command)
+        assert view.notice == expected
+
+    assert service.store.get("hero", "admin:1") == before
+
+
+def test_admin_profession_reports_missing_hero_without_mutation(content, clock):
+    service = admin_service(content, clock)
+
+    view = service.text("admin:1", "/admin prof herreria 20")
+
+    assert view.notice == service.texts.t("admin.no_hero")
+    assert service.store.get("hero", "admin:1") is None
 
 
 def test_admin_grants_item_by_id_and_coins_to_self(content, clock):

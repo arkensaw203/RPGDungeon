@@ -10,4 +10,4 @@ harvest:
   # ---- the weekly notice (to every member, in their language)
   push_title: "🌾 Wall harvest"
   push: "🌾 The week's harvest ({zones} {zones|zone|zones}) reached the 💰 fund of {camp}: {items}."
-  push_where: "It goes to the active works and the ⏫ Next level first, when someone contributes, deposits or activates a work; what is left over stays for the professions."
+  push_where: "It goes to active works first; then the fund reserves for territory growth and ⏫ Next level. What is left over stays for the professions."

@@ -155,6 +155,10 @@ def test_territory_grows_one_zone_at_a_time_and_the_level_stays(service):
     camp = service.store.get("camp", "6:0")
     camp["level"] = 3                                              # aldea: up to 5 zones (camps.zones_by_stage)
     service.store.put("camp", "6:0", camp)
+    record = service._upgrades("6:0")
+    record["fund"] = {"madera": 90, "piedra": 60, "fibra": 30}
+    service.store.put("upgrades", "6:0", record)
+    backpack = dict(service._load("test:1").backpack)
     for expected, pick in ((2, "claim:7:0"), (3, "claim:8:0"), (4, "claim:6:1")):
         choose = service.act("test:1", "grow")                    # you choose where it grows (D-87)
         assert choose.kind == "camp_grow" and len(choose.actions) <= 4
@@ -165,13 +169,16 @@ def test_territory_grows_one_zone_at_a_time_and_the_level_stays(service):
     assert camp["zones"] == [[6, 0], [7, 0], [8, 0], [6, 1]]
     assert service.act("test:1", "claim:20:20").kind == "camp_grow"   # not next to the land: refused
     hero = service.store.get("hero", "test:1")
-    assert hero["backpack"]["madera"] == 200 - 20 - 15 * (1 + 2 + 3)
+    assert hero["backpack"] == backpack and service._upgrades("6:0")["fund"] == {}
 
 
 def test_land_blocks_other_camps_and_counts_for_travel(service):
     from engine.world import travel_minutes
     make_hero(service, "test:1", "Lyra")
     found_at(service, "test:1", 6, 0)
+    record = service._upgrades("6:0")
+    record["fund"] = {"madera": 45, "piedra": 30, "fibra": 15}
+    service.store.put("upgrades", "6:0", record)
     service.act("test:1", "claim:6:1")
     service.act("test:1", "claim:7:0")                   # zones (6,0), (6,1), (7,0)
     make_hero(service, "test:2", "Bram")
@@ -179,7 +186,7 @@ def test_land_blocks_other_camps_and_counts_for_travel(service):
     assert not any(a.id == "found" for a in service.act("test:2", "claro").actions)
     hero = service._load("test:1")
     anchors = service._anchors(hero)
-    assert travel_minutes(8, 0, anchors, service.content.balance) == 1   # D-197: 1 minute per zone everywhere
+    assert travel_minutes(8, 0, anchors, service.content.balance) == service.content.balance['travel']['first_minutes']   # D-197: flat per-zone travel
     old = {**service.content.balance, "travel": {**service.content.balance["travel"], "first_minutes": 2, "steps_per_minute": 2}}
     assert travel_minutes(8, 0, anchors, old) == 2          # with D-78's rule, the camp still restarts the count
 

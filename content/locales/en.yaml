@@ -13,6 +13,7 @@ admin:
     /admin item item_id quantity [player_code]
     /admin coins amount [player_code]
     /admin level level [player_code]
+    /admin prof profession_id rank [player_code]
     /admin energymax value [player_code]
     /admin energy value [player_code]
     Without a code, the change applies to your hero. Player codes have 8 digits.
@@ -22,15 +23,50 @@ admin:
   bad_target: ⚠️ No player was found with that 8-digit code.
   no_hero: ⚠️ That account doesn't have a hero yet.
   bad_item: ⚠️ That item ID doesn't exist.
+  bad_profession: ⚠️ That profession ID doesn't exist or is locked.
   bad_number: ⚠️ Enter a whole number.
   range_error: ⚠️ The value must be between {min} and {max}.
   item_granted: ✅ '{quantity} × {item} granted to {hero}.'
   coins_granted: ✅ '{amount} coins added to {hero}.'
   level_set: ✅ '{hero}''s level set to {level}.'
+  prof_set: ✅ '{hero}''s {name} rank set to {rank}.'
   energy_max_set: ✅ '{hero}''s energy maximum set to {value}.'
   energy_set: ✅ '{hero}''s energy set to {value}/{max}.'
   sync_denied: ⛔ You don't have permission to synchronize energy.
   sync_done: '✅ Energy synchronized: {changed} heroes updated, {same} already current (base {base}, cap {cap}).'
+unstuck:
+  title: 🧰 Recover hero
+  ok: ✅ No clearly damaged data needed repair.
+  notice: '✅ Check complete: {fixed} repair(s); {unfixable} issue(s) left unchanged.'
+  fixed_heading: 'Changes made ({count}):'
+  fixed_item: '✅ {item}'
+  unfixable_heading: 'Needs manual review ({count}):'
+  unfixable_item: '⚠️ {item}'
+  fix_combat: The finished combat was closed and its result applied.
+  fix_activity: An activity with invalid data was cleared.
+  fix_flags: Pending screens were closed.
+  fix_level: Level, experience, points, talents, and health were adjusted.
+  fix_counters: Negative counters were set to zero.
+  fix_quantities: Negative backpack or belt quantities were set to zero.
+  fix_vitals: Health or the downed state was corrected.
+  fix_timestamps: Invalid regeneration clocks were corrected.
+  fix_energy: Negative energy was corrected.
+  fix_energy_version: The energy version was corrected.
+  fix_invites: The invitation counter was corrected.
+  fix_energy_max: Maximum energy was recalculated without reducing current energy.
+  fix_coordinates: Coordinates were corrected using the home bonfire.
+  fix_known: The current zone was added to known zones.
+  fix_exploration: Exploration percentages were kept within 0–100.
+  issue_record: The saved hero record is not safe to load in its current form.
+  issue_oath: The oath could not be verified; the hero was not changed.
+  issue_fallen: The record shows a permanent fall; it was not changed or moved.
+  issue_class: The saved class does not exist; the hero was not loaded or changed.
+  issue_equipment: Gear and durability records disagree; they were left untouched.
+  issue_combat: Combat was not closed because its result or data could not be validated.
+  issue_active_activity: A valid activity is in progress; the engine will resolve it normally.
+  issue_level: The saved level is not safe to repair automatically.
+  issue_vitals: Saved health is not numeric; it was left untouched.
+  issue_energy: Saved energy is not numeric; it was left untouched.
 language:
   name: 🇬🇧 English
   title: 🌐 Language

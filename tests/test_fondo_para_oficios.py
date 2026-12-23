@@ -1,9 +1,8 @@
-"""The guild's fund for the professions (D-322, 0.47): works first, then the left-over at your camp's stations.
+"""The guild's fund for the professions (D-322, 0.47; D-354): works, territory and level first, then the left-over.
 
 [ES] Pruebas de lo que pidió el dueño el 21-oct-2026 ("que los jugadores del gremio puedan primero construir las estructuras y
 después poder utilizar los recursos para las profesiones de cada uno. Puedan utilizar los recursos del gremio"):
-- primero las obras: lo que les falta a las obras activas y a ⏫ Siguiente nivel queda guardado (la reserva) y nunca se usa
-  para oficios; solo lo que sobra;
+- la reserva respeta obras → territorio → ⏫ Siguiente nivel y nunca se usa para oficios; solo lo que sobra;
 - en las estaciones de TU campamento la receta toma primero de la mochila y después de lo que sobra del fondo; la lista con
   código (/r1) lo cuenta (✅💰) y la receta dice cuánto pondría el fondo;
 - el tope por día real de cada miembro, el registro 📜 Quién usó qué y el interruptor 🔓/🔒 que solo mueven el fundador o un
@@ -63,8 +62,8 @@ def camp_with_sawmill(service, english=False):
 
 
 def wood_reserve(service, camp):
-    """What the next level asks of 🪵 madera at level 1 (and nothing active yet): the reserve of a fresh camp."""
-    return service._lvlup_need(int(camp.get("level", 1))).get("madera", 0)
+    """The full fund reserve for 🪵 madera in a fresh camp, including territory and the next level."""
+    return service._fund_reserve(camp, service._upgrades(KEY)).get("madera", 0)
 
 
 def test_pure_helpers_take_the_backpack_first_and_never_pass_the_cap():
@@ -82,26 +81,61 @@ def test_pure_helpers_take_the_backpack_first_and_never_pass_the_cap():
     assert max_times(recipe, {}, 2, {"madera": 30, "fibra": 10}) == 2                            # energy still rules
 
 
-def test_the_reserve_keeps_what_the_works_and_the_next_level_lack(service):
+def test_the_reserve_keeps_what_works_territory_and_the_next_level_lack(service):
     camp = camp_with_sawmill(service)
     need_level = service._lvlup_need(1)
+    need_territory = service._territory_cost_here(camp)
     put_fund(service, {"madera": 100, "piedra": 10}, active=["fogon"])
     record = service._upgrades(KEY)
     need_work = service._upgrade_need(service._upgrade_catalog()["fogon"], service._camp_perks(camp), record, "fogon")
     reserve = service._fund_reserve(camp, record)
-    assert reserve["madera"] == need_work["madera"] + need_level["madera"]
-    assert reserve["piedra"] == need_work["piedra"] + need_level["piedra"]
+    assert reserve["madera"] == need_work["madera"] + need_territory["madera"] + need_level["madera"]
+    assert reserve["piedra"] == need_work["piedra"] + need_territory["piedra"] + need_level["piedra"]
     surplus = service._fund_surplus(camp, record)
     assert surplus == {"madera": 100 - reserve["madera"]} and "piedra" not in surplus      # stone is all kept
     # what a work already got is no longer kept: give the 🔥 Fogón its wood and the reserve drops
     record["works"]["fogon"] = {"madera": need_work["madera"]}
     service.store.put("upgrades", KEY, record)
-    assert service._fund_reserve(camp, service._upgrades(KEY))["madera"] == need_level["madera"]
+    assert service._fund_reserve(camp, service._upgrades(KEY))["madera"] == need_territory["madera"] + need_level["madera"]
     view = service.act("test:2", "gfunds")
     body = text(view)
-    assert "🔓 abierto" in body and "Guardado para las obras y el nivel" in body and "Sobra para oficios" in body
+    assert "🔓 abierto" in body and "Guardado para las obras, el territorio y el nivel" in body and "Sobra para oficios" in body
     assert ids(view) == ["gfund", "gflog", "guild"]                     # a common member: no switch
     assert ids(service.act("test:1", "gfunds")) == ["gfund", "gflog", "gfcraft", "guild"]      # the founder: 🔒 Cerrar
+    assert not service.texts.missing
+
+
+def test_fund_priority_is_works_then_territory_then_level_and_professions(service):
+    camp = camp_with_sawmill(service)
+    record = service._upgrades(KEY)
+    record["active"] = ["fogon"]
+    service.store.put("upgrades", KEY, record)
+    work_need = service._upgrade_need(service._upgrade_catalog()["fogon"], service._camp_perks(camp), record, "fogon")
+    territory_need = service._territory_cost_here(camp)
+    level_need = service._lvlup_need(1)
+    required = {}
+    for items in (work_need, territory_need, level_need):
+        for item, amount in items.items():
+            required[item] = required.get(item, 0) + amount
+    put_fund(service, required, active=["fogon"])
+
+    record = service._upgrades(KEY)
+    higher = service._fund_higher_priority_reserve(camp, record)
+    assert higher == {item: work_need.get(item, 0) + territory_need.get(item, 0)
+                      for item in set(work_need) | set(territory_need)}
+    assert service._fund_reserve(camp, record) == {
+        item: work_need.get(item, 0) + territory_need.get(item, 0) + level_need.get(item, 0)
+        for item in set(work_need) | set(territory_need) | set(level_need)
+    }
+
+    service.act("test:1", "lvlgive")
+    assert service._upgrades(KEY)["fund"] == {item: work_need.get(item, 0) + territory_need.get(item, 0)
+                                                for item in set(work_need) | set(territory_need)}
+    service.act("test:1", "claim:6:1")
+    assert service._upgrades(KEY)["fund"] == work_need
+    camp = service.store.get("camp", KEY)
+    record = service._upgrades(KEY)
+    assert service._fund_surplus(camp, record) == {}
     assert not service.texts.missing
 
 
@@ -247,7 +281,7 @@ def test_it_reads_well_in_english(service):
     made = service.act("test:2", "mk:tablon:2:0")
     assert "From the guild's fund: 🪵 Wood ×5 · 5 of 40 today" in made.notice
     funds = service.act("test:2", "gfunds")
-    assert "Fund for professions: 🔓 open" in text(funds) and "Kept for the works and the level" in text(funds)
+    assert "Fund for professions: 🔓 open" in text(funds) and "Kept for the works, territory and level" in text(funds)
     assert service.act("test:2", "gfcraft").notice.startswith("🔒 You closed")
     log = service.act("test:2", "gflog")
     assert any(line.startswith("🛠️ Bram: 🪵 Wood ×5 → 🟫 Plank ×2") for line in log.body)

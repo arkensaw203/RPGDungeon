@@ -1,6 +1,6 @@
 # Traspaso a la terminal: todo lo que sabía el chat de la web
 
-> **Módulo** [00 · Visión](README.md) · **Depende de:** [CLAUDE.md](../../CLAUDE.md), [Decisiones](decisiones.md), [Sistema de preguntas](sistema-de-preguntas.md) · **Alimenta a:** toda sesión de IA que trabaje en la terminal · **Estado:** al día el 11-oct-2026 (versión 0.32 en el juego)
+> **Módulo** [00 · Visión](README.md) · **Depende de:** [CLAUDE.md](../../CLAUDE.md), [Decisiones](decisiones.md), [Sistema de preguntas](sistema-de-preguntas.md) · **Alimenta a:** toda sesión de IA que trabaje en la terminal · **Estado:** el historial inicial llega a 0.32; decisiones y cambios posteriores se mantienen al día con sus documentos de referencia (incluido D-354, 0.64.4)
 
 El dueño pidió pasar el trabajo del chat de Claude Code en la web a la terminal de Claude Code en su computadora, "con toda la memoria y toda la información que tiene y dónde puede tomarla y todas las indicaciones". Este documento es esa memoria. **La IA de la terminal lo lee después de [CLAUDE.md](../../CLAUDE.md).** Las reglas de CLAUDE.md siguen siendo la ley; aquí está lo que se aprendió trabajando y el estado de cada cosa.
 

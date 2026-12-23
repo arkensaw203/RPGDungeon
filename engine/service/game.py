@@ -883,6 +883,7 @@ from engine.service.sell_tiers import SELL_ACTIONS, SellTiersMixin   # D-346, D-
 from engine.service.permissions import (PERM_ACTIONS, PERM_CODE_RE, PERM_CRAFT_RE, FUND_TAKE_RE,   # D-346, D-347 (0.63): 🔑 permissions
                                        STAFF_MEMBER_RE, STAFF_TYPE_RE, PermissionsMixin)   # 👔 Encargados: /en1 and /em1
 from engine.service.admin import AdminMixin
+from engine.service.unstuck import UnstuckMixin
 from engine.world import raids as raid_rules
 from engine.world import enemy_camps as camp_rules
 from engine.world import dungeons as dungeon_rules      # D-164, D-170, D-171: solo dungeons
@@ -929,6 +930,7 @@ COMMANDS.update({"/encargados": "staff", "/managers": "staff", "/permisos": "sta
                  "/permiso": "staff", "/permission": "staff"})             # 👔 Encargados, only the founder (permissions.py)
 COMMANDS.update({"/sincroenergia": "syncenergy", "/syncenergy": "syncenergy"})
 COMMANDS.update({"/admin": "admin"})
+COMMANDS.update({"/desatascar": "unstuck", "/unstuck": "unstuck"})
 # D-250: typed commands that carry words after them ("/greet Bram", "/help energy"): the English word -> the one the
 # handlers read. [ES] Los atajos con texto detrás: la palabra en inglés se cambia por la española antes de atenderlos.
 TYPED_ALIASES = {"/greet": "/saludar", "/toast": "/brindar", "/journal": "/diario", "/help": "/dudas", "/faq": "/dudas"}
@@ -1090,7 +1092,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                   RepairMixin, WorldTimeMixin,
                   CraftOrderMixin, PermadeathMixin,
                   RaidDifficultyMixin, BackpackMixin, RetiredGearMixin, TelemetryMixin,
-                  SellTiersMixin, PermissionsMixin, AdminMixin):
+                  SellTiersMixin, PermissionsMixin, AdminMixin, UnstuckMixin):
     """The engine's facade for every client (the story and roleplay part lives in engine/service/story.py, D-117; the
     guided path in engine/service/guide.py, D-190/D-193).
 
@@ -1182,6 +1184,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         D-324 (0.48): /rc2 reconoce el 2.º lugar con código de la última lista de 🔭 Reconocer (_recon_code), fuera de combate.
         D-335 (0.59): /cf2, /co2 y /cm2 son los códigos de los 📜 pedidos de fabricación (_corder_code), y con un borrador de
         pedido abierto ("corder_open") el texto suelto es su mano de obra, su cantidad o el precio de los materiales.
+        D-356: /desatascar y /unstuck reparan solo estados claramente inválidos antes de cumplir temporizadores.
         La llaman: los clientes (Telegram manda aquí todo texto que empieza con "/" y no es un atajo exacto).
         Si cambia, afecta: la creación de personaje, los nombres de campamento y gremio, los atajos con texto, ❓ Dudas y
         los comandos administrativos compartidos.
@@ -1190,6 +1193,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         command = text.strip().split(maxsplit=1)
         if command and command[0].partition("@")[0].lower() == "/admin":
             return self._admin_command(account_id, text)
+        if command and command[0].partition("@")[0].lower() in ("/desatascar", "/unstuck"):
+            return self.act(account_id, "unstuck")
         self._seen(account_id)
         hero = self._load(account_id)
         if text.lstrip().startswith("/"):
@@ -1340,10 +1345,24 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
     @tracked("act")                     # D-341, D-344: 📊 every button counts once for the team's report (never changes it)
     @_in_player_language
     def act(self, account_id: str, action_id: str) -> View:
-        """Handle a button press. [ES] Qué hace: ejecuta la acción de un botón o el atajo exacto /admin. La llaman: los clientes. Si cambia, afecta: todos los botones."""
+        """Handle a button press. [ES] Qué hace: ejecuta la acción de un botón o los atajos /admin, /desatascar y /unstuck. La llaman: los clientes. Si cambia, afecta: todos los botones."""
         if action_id == "admin":
             return self._admin_command(account_id, "/admin")
+        unstuck_report = None
+        if action_id == "unstuck":
+            stored = self.store.get("hero", account_id)
+            if stored is None:
+                return self._creation_view(account_id)
+            unstuck_report = self._unstuck_preflight(account_id, stored)
+            if unstuck_report is not None:
+                return self._unstuck_view(None, unstuck_report)
         hero = self._load(account_id)
+        if action_id == "unstuck" and hero is None:
+            return self._creation_view(account_id)
+        if action_id == "unstuck":
+            unstuck_report = self._unstuck_repair_pre(hero, account_id)
+            if unstuck_report["short_circuit"]:
+                return self._unstuck_view(hero, unstuck_report)
         if action_id == "syncenergy" and not self._is_admin(account_id):
             view = self._hero_view(hero) if hero is not None else self._creation_view(account_id)
             view.notice = self.texts.t("admin.sync_denied")
@@ -1394,7 +1413,9 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
                 view.notice = self._join(notices + ([view.notice] if view.notice else []))
             return view
         combat = self.store.get("combat", hero.id)
-        if combat is not None:
+        if action_id == "unstuck":
+            view = self._unstuck_view(hero, unstuck_report)
+        elif combat is not None:
             view = (self._sync_energy_max_all(hero) if action_id == "syncenergy"
                     else self._combat_action(hero, combat, action_id))
         else:
@@ -1529,7 +1550,7 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         """Typed shortcuts (/stats, /inv, /doble...) -> action id; some screens only link to them.
 
         [ES]
-        Qué hace: da los atajos escritos que nombran los textos (/stats, /inv, /habilidades, /doble...) y a qué
+        Qué hace: da los atajos escritos que nombran los textos (/stats, /inv, /habilidades, /doble..., /desatascar) y a qué
         botón equivalen. La 🔀 Doble especialización solo se abre con /doble, así que todo cliente debe ofrecerlos.
         La llaman: los adaptadores (Telegram y la consola).
         Si cambia, afecta: qué escribe el jugador en cada cliente y los textos que nombran los atajos (es.yaml).
@@ -5023,6 +5044,25 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         """The materials of adding a zone to a camp with `zones` zones (D-304: no 🪎 chests any more; those are the level's)."""
         return self._item_list(self._grow_cost(zones))
 
+    def _territory_cost_here(self, camp: dict[str, Any]) -> dict[str, int]:
+        """The next territory cost, only below the stage cap and when a free neighboring zone exists (D-354).
+
+        [ES] Qué hace: devuelve el costo de crecer según las zonas actuales solo si la etapa permite más y hay una zona libre
+        vecina. Así la reserva del fondo no guarda materiales para un crecimiento imposible.
+        La llaman: _grow_view, _grow_camp y GremioMixin._fund_higher_priority_reserve. Si cambia, afecta: la prioridad del fondo.
+        """
+        zones = self._camp_zone_list(camp)
+        if len(zones) >= self._zones_cap(camp) or not self._grow_candidates(camp):
+            return {}
+        return self._grow_cost(len(zones))
+
+    def _territory_fund_available(self, camp: dict[str, Any], record: dict[str, Any], hero: Hero,
+                                  cost: dict[str, int]) -> dict[str, int]:
+        """Fund materials available for territory after the active-work reserve (D-354)."""
+        works = self._fund_works_reserve(camp, record, hero)
+        fund = record.get("fund") or {}
+        return {item: max(0, int(fund.get(item, 0)) - works.get(item, 0)) for item in cost}
+
     def _grow_candidates(self, camp: dict[str, Any]) -> list[list[int]]:
         """Free zones touching the camp's land, nearest to its center first, then clockwise from the north (D-87, D-304)."""
         zones = self._camp_zone_list(camp)
@@ -5316,8 +5356,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         """🤲 Aportar to the next level: the 💰 fund first, then what you carry (materials and 🪎 chests); it may level up (D-304).
 
         [ES]
-        Qué hace: como el 🤲 de una obra (D-291): primero el 💰 fondo del campamento pone lo que tenga de los materiales que faltan
-        (_take_from_fund), después el miembro aporta de su mochila lo que lleva de lo que falta (_contribute: nunca de más) y de
+        Qué hace: como el 🤲 de una obra (D-291): el 💰 fondo aporta al nivel solo lo que queda después de reservar las obras y el
+        territorio (D-354); después el miembro aporta de su mochila lo que lleva de lo que falta (_contribute: nunca de más) y de
         sus 🪎 cofres los que faltan; gana experiencia y mérito por material (_contribution_lines) y sube la 🏗️ Construcción
         (_build_gain). Lo aportado queda en "upgrades"."levelup". Si con eso TODA la lista queda ✅, el campamento sube de nivel
         en ese momento (_level_up). Cualquier miembro, en el centro del campamento y sin estar ocupado. Si no lleva nada de lo
@@ -5340,7 +5380,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         data = self._lvlup_progress(record, target)
         need = self._lvlup_need(level)
         progress = data["given"]
-        from_fund = self._take_from_fund(record, need, progress)     # D-291: the camp's fund goes first
+        reserve = self._fund_higher_priority_reserve(camp, record, hero)     # D-354: works and territory before the level
+        from_fund = self._take_from_fund(record, need, progress, reserve=reserve)
         given = self._contribute(hero, need, progress)
         chests_need = self._grow_chests(level)
         chests = max(0, min(chests_need - data["chests"], hero.chests))
@@ -5373,7 +5414,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         [ES]
         Qué hace: D-313 (0.41.1, el dueño: "madera 11 de 30, lleva como 40 minutos en 11 de 30 y no sé si está funcionando"):
         lo depositado con 💰 Depositar (/f02) también llena ⏫ Siguiente nivel, no solo las obras: después de _feed_works, el
-        fondo pone en "upgrades"."levelup" lo que falte de cada material (_take_from_fund: nunca de más). Sin experiencia ni
+        fondo pone en "upgrades"."levelup" solo lo que quede después de reservar obras y territorio (D-354), sin pasar lo que
+        falte (_take_from_fund). Sin experiencia ni
         mérito (eso lo da 🤲 Aportar, como en las obras). Si con eso TODA la lista queda ✅, el campamento sube (_level_up) y se
         devuelve el registro ya subido (sin lo aportado al nivel anterior). Guarda el registro antes de subir. En castillo o
         sin nada útil en el fondo, no toca nada.
@@ -5384,7 +5426,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return record, []
         target = level + 1
         data = self._lvlup_progress(record, target)
-        from_fund = self._take_from_fund(record, self._lvlup_need(level), data["given"])
+        reserve = self._fund_higher_priority_reserve(camp, record, actor)    # D-354: works and territory before the level
+        from_fund = self._take_from_fund(record, self._lvlup_need(level), data["given"], reserve=reserve)
         if not from_fund:
             return record, []
         record["levelup"] = data
@@ -5492,21 +5535,22 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
     # ------------------------------------------------------------------ 🗺️ Agrandar territorio (D-304, 0.41)
 
     def _grow_view(self, hero: Hero, page: int = 0, notice: str | None = None) -> View:
-        """🗺️ Agrandar territorio: zones used of the cap, the cost, a mini-map and the free zones by direction (D-87, D-304).
+        """🗺️ Enlarge territory: zones used of the cap, the cost, a mini-map and the free zones by direction (D-87, D-304).
 
-        [ES]
-        Qué hace: la pantalla para elegir HACIA DÓNDE crece el territorio (pedido del dueño del 20-oct-2026: "en territorio es
-        donde vas a escoger para dónde te vas a expandir, en qué dirección"): las zonas usadas de su tope (camps.zones_by_stage),
-        el costo (de tu mochila: camps.grow_cost_per_level × zonas), la pista de D-87 (elige con estrategia), el minimapa
-        (_territory_map) y una línea por zona libre de la página: "1️⃣ ⬆️ Norte · (6, 1) · 🪵🪨 ✨" (dirección desde el centro, los
-        recursos que conoces y el ✨ nodo que descubriste, _node_grow_mark). Botones: uno por zona ("claim:x:y", con su número y
-        dirección; de a 3, o de a 2 con ➡️ Más zonas si son más: 4 como máximo, D-75) y ↩️ Volver a ⬆️ Mejorar.
-        D-304 (pedido del dueño del 20-oct-2026: "un asistente… va a permitir definir hacia dónde va a avanzar el territorio junto
-        contigo"): solo el fundador y los 🤝 asistentes (_camp_manager) tienen los botones de zona; los demás miembros ven todo
-        (minimapa, zonas, tope y costo) con la línea de quién elige. Al tope: el aviso y ⏫ Siguiente nivel. Con la despensa vacía
-        no se agranda (D-93: vuelve a ⬆️ Mejorar con el aviso). Ya no pide el castillo ni la 🌙 Noche de prueba: eso es del nivel.
-        La llaman: 🗺️ Agrandar territorio ("grow", "grow:<página>"; los botones viejos también) y _grow_camp.
-        Si cambia, afecta: tests/test_agrandar_territorio.py, tests/test_camps.py y el recorrido de botones (tope de 4).
+        [EN]
+        What it does: the screen to choose WHERE the territory grows (owner request from 10-20-2026: "in territory is
+        where you are going to choose where you are going to expand, in what direction"): the used zones of its cap (camps.zones_by_stage),
+        the cost (from the camp fund, after reserving active works: camps.grow_cost_per_level × zones), available and missing
+        fund materials, the D-87 track (choose wisely), the minimap
+        (_territory_map) and one line per free zone on the page: "1️⃣ ⬆️ North · (6, 1) · 🪵🪨 ✨" (direction from the center, the
+        resources you know and the ✨ node you discovered, _node_grow_mark). Buttons: one per zone ("claim:x:y", with its number and
+        address; 3 at a time, or 2 at a time with ➡️ More zones if there are more: 4 maximum, D-75) and ↩️ Return to ⬆️ Improve.
+        D-304 (request from the owner of October 20, 2026: "an assistant... will allow us to define where the territory will advance together
+        with you"): only the founder and the 🤝 attendees (_camp_manager) have the zone buttons; other members see everything
+        (minimap, zones, cap and cost) with the line of who chooses. At the top: the notice and ⏫ Next level. With an empty pantry
+        does not enlarge (D-93: returns to ⬆️ Improve with notice). He no longer asks for the castle or the 🌙 Trial Night: that's the level.
+        They call it: 🗺️ Enlarge territory ("grow", "grow:<page>"; the old buttons too) and _grow_camp.
+        If it changes, it affects: tests/test_agrandar_territorio.py, tests/test_camps.py and the button path (maximum of 4).
         """
         here = self._upgrades_here(hero)
         if not here:
@@ -5529,7 +5573,17 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return View(kind="camp_grow", title=t.t("territory.title"), body=body + [t.t("camps.grow_blocked")],
                         actions=[back], notice=notice)
         manager = self._camp_can(camp, hero.id, "build")
-        body += [t.t("territory.cost", items=self._grow_cost_text(len(zones))), t.t("territory.hint")]
+        cost = self._territory_cost_here(camp)
+        key = f"{camp['x']}:{camp['y']}"
+        record = self._upgrades(key)
+        available = self._territory_fund_available(camp, record, hero, cost)
+        can_pay = {item: min(int(n), available.get(item, 0)) for item, n in cost.items() if available.get(item, 0) > 0}
+        missing = {item: int(n) - can_pay.get(item, 0) for item, n in cost.items() if int(n) > can_pay.get(item, 0)}
+        body += [t.t("territory.cost", items=self._item_list(cost)),
+                 t.t("territory.fund_available", items=self._item_list(can_pay))]
+        if missing:
+            body.append(t.t("territory.fund_missing", items=self._item_list(missing)))
+        body.append(t.t("territory.hint"))
         if not manager:                        # D-304: the founder or a 🤝 assistant chooses; everyone sees
             body.append(t.t("territory.managers_only"))
         per = 3 if len(candidates) <= 3 else 2
@@ -5554,14 +5608,15 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         return View(kind="camp_grow", title=t.t("territory.title"), body=body, actions=actions, notice=notice)
 
     def _grow_camp(self, hero: Hero, cx: int, cy: int) -> View:
-        """Take the chosen free zone next to the camp's land, paying from the backpack; the level does NOT change (D-304).
+        """Take the chosen free zone next to the camp's land, paying from the camp fund after active works; the level does NOT change (D-354).
 
         [ES]
-        Qué hace: el fundador o un 🤝 asistente (D-304: "definir hacia dónde va a avanzar el territorio junto contigo") paga de su
-        mochila camps.grow_cost_per_level × las zonas que ya tiene y el territorio suma la zona elegida (tiene que tocar su
-        tierra y estar libre). Ya no suma nivel ni pide 🪎 cofres (eso es de ⏫ Siguiente nivel). Al tope de zonas de su etapa
-        (camps.zones_by_stage) no suma más. Con la despensa vacía no crece (D-93). Un miembro común recibe el aviso de quién
-        elige y no paga nada; si falta algo, avisa y no cobra. A los demás miembros les llega hacia dónde creció, en su idioma.
+        Qué hace: el fundador o un 🤝 asistente elige una zona vecina libre; se paga del 💰 fondo el costo
+        camps.grow_cost_per_level × las zonas que ya tiene, después de reservar lo que falta a las obras activas (D-354).
+        Si no alcanza, no gasta nada; la mochila del jugador no cambia. Ya no suma nivel ni pide 🪎 cofres (eso es de
+        ⏫ Siguiente nivel). Al tope de zonas de su etapa (camps.zones_by_stage) o sin zonas libres no suma más. Con la
+        despensa vacía no crece (D-93). Un miembro común no puede elegir. A los demás miembros les llega hacia dónde creció,
+        en su idioma.
         La llaman: los botones de zona de 🗺️ Agrandar territorio (claim:x:y; los viejos también).
         Si cambia, afecta: zonas y territorio de los campamentos (tests/test_camps.py, tests/test_agrandar_territorio.py,
         tests/test_pantry.py, tests/test_backpack.py).
@@ -5581,14 +5636,19 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             return self._grow_view(hero, notice=t.t("territory.at_cap"))
         if [cx, cy] not in self._grow_candidates(camp):
             return self._grow_view(hero)
-        cost = self._grow_cost(len(zones))
-        if any(hero.backpack.get(i, 0) < n for i, n in cost.items()):
-            return self._grow_view(hero, notice=t.t("camps.grow_missing", items=self._grow_cost_text(len(zones))))
-        for item_id, n in cost.items():
-            hero.backpack[item_id] -= n
-            if hero.backpack[item_id] <= 0:
-                del hero.backpack[item_id]
+        cost = self._territory_cost_here(camp)
+        record = self._upgrades(key)
+        works_reserve = self._fund_works_reserve(camp, record, hero)
+        available = self._territory_fund_available(camp, record, hero, cost)
+        missing = {item: int(n) - available.get(item, 0) for item, n in cost.items()
+                   if int(n) > available.get(item, 0)}
+        if missing:
+            return self._grow_view(hero, notice=t.t("territory.fund_missing", items=self._item_list(missing)))
+        paid = self._take_from_fund(record, cost, {}, reserve=works_reserve)
+        if paid != cost:
+            raise RuntimeError("Territory fund availability changed while claiming a zone")
         camp["zones"] = zones + [[cx, cy]]
+        self.store.put("upgrades", key, record)
         self.store.put("camp", key, camp)
         self.store.put("territory", f"{cx}:{cy}", {"camp": key})
         n, name = len(camp["zones"]), camp["name"]
@@ -5596,8 +5656,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
             kind="camp_news", title=t.t("territory.title"),
             body=[t.t("territory.grown_push", hero=hero.name, camp=name, dir=self._direction_label(camp, cx, cy),
                       x=cx, y=cy, zones=n, cap=cap)]))
-        return self._grow_view(hero, notice=t.t("territory.grown", dir=self._direction_label(camp, cx, cy), x=cx, y=cy,
-                                                zones=n, cap=cap))
+        return self._grow_view(hero, notice=t.t("territory.grown_fund", dir=self._direction_label(camp, cx, cy), x=cx, y=cy,
+                                                zones=n, cap=cap, items=self._item_list(paid)))
 
     def _visit_camp(self, hero: Hero) -> list[str]:
         """Arriving at someone's camp: tell the visitor and ask its members friendly or hostile (once).
@@ -10041,8 +10101,8 @@ class GameService(StoryMixin, GuideMixin, GremioMixin, MarketMixin, MapScrollMix
         por vez (🪙 Metales preciosos).
         D-306 (0.44): sin el 📚 libro de recetas que pide la receta se rechaza sin gastar nada; la experiencia de oficio sale por el
         color de la receta, vez por vez (_batch_prof_xp: si a mitad del lote subes y cambia de color, lo que sigue da menos).
-        D-322 (0.47): en las estaciones de tu campamento la receta toma primero de la mochila y lo que falta, de lo que sobra del
-        💰 fondo del gremio (nunca de lo guardado para las obras y el siguiente nivel), sin pasar el tope del día; lo tomado se
+        D-322 (0.47); D-354: en las estaciones de tu campamento la receta toma primero de la mochila y lo que falta, de lo que sobra del
+        💰 fondo del gremio (nunca de lo reservado para las obras, el territorio y el siguiente nivel), sin pasar el tope del día; lo tomado se
         anota en 📜 Quién usó qué (_fund_take). Todo o nada, como siempre.
         Publica ItemCrafted con la pieza normal y el total hecho (y ProfessionRankUp si sube de rango).
         La llaman: los botones 🔨 Hacer de la receta.

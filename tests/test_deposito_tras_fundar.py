@@ -81,7 +81,7 @@ def test_deposits_from_far_away_feed_the_active_works_oldest_first(service):
     join(service, "test:2")
     service.act("test:1", "upact:fogon")                                     # 20 madera + 15 piedra
     service.act("test:1", "upact:empalizada")                                # 30 madera + 10 fibra
-    place(service, "test:2", 9, -4, backpack={"madera": 60, "piedra": 5, "carne": 2}, energy=50)
+    place(service, "test:2", 9, -4, backpack={"madera": 75, "piedra": 5, "carne": 2}, energy=50)
     service.act("test:2", "do:explore:3")                                    # far away and busy: it still goes in
     service.tick()
     xp, merit = service._load("test:2").xp, service._load("test:2").merit
@@ -93,24 +93,25 @@ def test_deposits_from_far_away_feed_the_active_works_oldest_first(service):
     assert "Depositaste" in view.notice and "El fondo puso" in view.notice
     record = service._upgrades(KEY)
     assert record["works"]["fogon"] == {"madera": 20} and record["works"]["empalizada"] == {"madera": 30}
-    assert record["fund"] == {} and record["levelup"]["given"] == {"madera": 10}    # D-313: the rest fills ⏫ Siguiente nivel
+    assert record["fund"] == {"madera": 15} and record["levelup"]["given"] == {"madera": 10}  # territory stays reserved
     service.text("test:2", "/f02")
     assert service._upgrades(KEY)["works"]["fogon"] == {"madera": 20, "piedra": 5}
-    assert service._upgrades(KEY)["gave"]["test:2"] == {"madera": 60, "piedra": 5}       # who gave what
+    assert service._upgrades(KEY)["gave"]["test:2"] == {"madera": 75, "piedra": 5}       # who gave what
     assert (service._load("test:2").xp, service._load("test:2").merit) == (xp, merit)    # the fund gives no experience
-    set_hero(service, "test:2", backpack={"piedra": 12})
+    set_hero(service, "test:2", backpack={"piedra": 30})
     view = service.text("test:2", "/f02")
     record = service._upgrades(KEY)
     assert "fogon" in record["building"] and "fogon" not in record["active"] and "Materiales completos" in view.notice
-    assert record["fund"] == {} and record["levelup"]["given"] == {"madera": 10, "piedra": 2}   # D-313: the rest, to the level
+    assert record["fund"] == {"madera": 15, "piedra": 10}
+    assert record["levelup"]["given"] == {"madera": 10, "piedra": 10}  # remaining stone is reserved for territory
     news = pushes(service, "test:1", "camp_news")
     assert news and "Fogón" in news[-1].body[0]
     fund_view = service.act("test:1", "gfund")
     contribution_code = service.player_code("test:2")
     contribution_line = next(line for line in fund_view.body if line.startswith(f"• /c_{contribution_code}"))
-    assert contribution_line == f"• /c_{contribution_code} Bram" and "×60" not in contribution_line
+    assert contribution_line == f"• /c_{contribution_code} Bram" and "×75" not in contribution_line
     card = service.text("test:1", f"/c_{contribution_code}")
-    assert card.kind == "gremio_contribution" and "×60" in card.body[0]
+    assert card.kind == "gremio_contribution" and "×75" in card.body[0] and "×35" in card.body[0]
 
 
 def test_deposit_in_servicios_waits_for_a_work_and_an_activation_takes_it(service):

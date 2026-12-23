@@ -179,9 +179,14 @@ def test_chest_cost_by_level(service):
 def test_going_up_from_level_five_needs_no_chest(service):
     _camp_at_level(service, 5)
     assert not any("🪎" in line for line in service.act("test:1", "lvlup").body)
+    record = service._upgrades("6:0")
+    record["fund"] = {"madera": 75, "piedra": 50, "fibra": 25}
+    service.store.put("upgrades", "6:0", record)
+    backpack = dict(service._load("test:1").backpack)
     view = service.act("test:1", "claim:6:1")                              # the territory never asks chests (D-304)
     camp = service.store.get("camp", "6:0")
     assert camp["level"] == 5 and len(camp["zones"]) == 6 and "creció" in view.notice
+    assert service._load("test:1").backpack == backpack and service._upgrades("6:0")["fund"] == {}
 
 
 def test_going_up_from_level_six_needs_one_chest(service):
@@ -200,8 +205,12 @@ def test_going_up_from_level_six_needs_one_chest(service):
     hero = service._load("test:1")
     assert service.store.get("camp", "6:0")["level"] == 7 and hero.chests == 0
     assert "🪎 Aportaste 1 cofre" in view.notice and len(view.actions) <= 4
+    record = service._upgrades("6:0")
+    record["fund"] = {"madera": 90, "piedra": 60, "fibra": 30}
+    service.store.put("upgrades", "6:0", record)
     service.act("test:1", "claim:6:1")                                     # 🗺️ costs materials only, × the zones
-    assert service._load("test:1").chests == 0 and service._load("test:1").backpack["madera"] == 500 - 30 * 6 - 15 * 6
+    assert service._load("test:1").chests == 0 and service._load("test:1").backpack["madera"] == 500 - 30 * 6
+    assert service._upgrades("6:0")["fund"] == {}
 
 
 def test_going_up_from_level_seven_needs_two_chests(service):

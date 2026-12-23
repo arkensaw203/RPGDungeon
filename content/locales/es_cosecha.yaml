@@ -14,4 +14,4 @@ harvest:                       # [ES] D-309, D-325: la 🌾 cosecha de la murall
   # ---- el aviso de cada semana (a cada miembro, en su idioma: _push_each)
   push_title: "🌾 Cosecha de la muralla"
   push: "🌾 Llegó al 💰 fondo de {camp} la cosecha de la semana ({zones} {zones|zona|zonas}): {items}."
-  push_where: "Va primero a las obras activas y a ⏫ Siguiente nivel cuando alguien aporta, deposita o activa una obra; lo que sobra queda para los oficios."
+  push_where: "Va primero a las obras activas; después reserva para agrandar el territorio y ⏫ Siguiente nivel. Lo que sobra queda para los oficios."

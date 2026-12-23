@@ -144,6 +144,9 @@ def test_camp_cannot_grow_with_an_empty_pantry(service):
     view = service.act("test:1", "campfeed")
     assert "2 raciones" in view.notice and rations(service, "6:0") == 2
     assert service.act("test:1", "grow").kind == "camp_grow"
+    record = service._upgrades("6:0")
+    record["fund"] = {"madera": 15, "piedra": 10, "fibra": 5}
+    service.store.put("upgrades", "6:0", record)
     service.act("test:1", "claim:6:1")
     camp = service.store.get("camp", "6:0")
     assert camp["level"] == 3 and len(camp["zones"]) == 2 and camp["members"] == ["test:1"]

@@ -332,6 +332,9 @@ def test_castle_needs_fifteen_improvements(service):
     cfg = service.content.balance["guild"]
     castle = next(s["from_level"] for s in service.content.balance["camps"]["stages"] if s["id"] == "castillo")
     camp_at(service, castle - 1)
+    record = service._upgrades(KEY)
+    record["fund"] = {"madera": 45, "piedra": 30, "fibra": 15}
+    service.store.put("upgrades", KEY, record)
     place(service, "test:1", 6, 0, backpack={"madera": 999, "piedra": 999, "fibra": 999}, chests=99)
     guild = service.store.get("guild", KEY)                       # D-269: the camp was born with its guild
     guild["level"] = cfg["castle_min_level"]
@@ -369,9 +372,14 @@ def test_old_castles_and_lower_levels_ask_nothing(service):
     assert service._castle_upgrades(camp) == []
     set_level(service, 9)                                         # a castle from before D-101, no improvements
     place(service, "test:1", 6, 0, backpack={"madera": 999, "piedra": 999, "fibra": 999}, chests=99)
+    record = service._upgrades(KEY)
+    record["fund"] = {"madera": 15, "piedra": 10, "fibra": 5}
+    service.store.put("upgrades", KEY, record)
+    backpack = dict(service._load("test:1").backpack)
     service.act("test:1", "claim:7:0")                            # D-304: its territory still grows (up to 25 zones)...
     camp = service.store.get("camp", KEY)
     assert camp["level"] == 9 and len(camp["zones"]) == 2
+    assert service._load("test:1").backpack == backpack and service._upgrades(KEY)["fund"] == {}
     assert service.act("test:1", "lvlup").body == ["🏰 Tu campamento llegó a castillo: todavía no hay un nivel más."]
 
 

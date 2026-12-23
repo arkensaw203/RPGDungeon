@@ -1,15 +1,15 @@
 """Restricted account-management commands for the game service.
 
 [ES]
-Para qué sirve: herramientas administrativas para entregar objetos y monedas, ajustar nivel o energía máxima y fijar energía actual.
+Para qué sirve: herramientas administrativas para entregar objetos y monedas, ajustar nivel o rango de oficio, energía máxima y energía actual.
 Documento de diseño: diseno/01-plataforma/arquitectura-modular.md §5
 Módulo: capa de servicios; GameService es quien lo integra.
 Depende de: la autorización existente, héroes guardados, objetos, balance y textos localizados.
 Lo usan: GameService.text() y GameService.act() a través de /admin.
 Eventos que publica/escucha: ninguno.
 Datos de los que es dueño: ninguno; modifica la ficha del héroe elegido mediante _save().
-Reglas que nunca se rompen: solo administradores; objetivos propios o por código estable de jugador; energía actual entre cero y su máximo.
-Si cambias esto, revisa: autorización, progresión, inventario, economía, clientes compartidos y pruebas.
+Reglas que nunca se rompen: solo administradores; objetivos propios o por código estable de jugador; la energía actual va entre cero y su máximo.
+Si cambias esto, revisa: autorización, progresión, oficios, inventario, economía, clientes compartidos y pruebas.
 Pruebas: tests/test_admin_tools.py.
 """
 
@@ -20,6 +20,7 @@ import re
 from engine.classes import ensure_talents
 from engine.hero import Hero, hero_stats, xp_for_level
 from engine.messaging.views import View
+from engine.professions import xp_for_rank
 
 
 class AdminMixin:
@@ -49,17 +50,19 @@ class AdminMixin:
             return self._admin_view(body=self.texts.t("admin.help"))
 
         subcommand = args[0].lower()
-        if subcommand not in {"item", "coins", "level", "energymax", "energy"}:
+        if subcommand not in {"item", "coins", "level", "energymax", "energy", "prof"}:
             return self._admin_view(notice=self.texts.t("admin.unknown_subcommand"))
 
         values = args[1:]
-        if subcommand == "item":
+        if subcommand in {"item", "prof"}:
             if len(values) not in (2, 3):
                 return self._admin_view(notice=self.texts.t("admin.bad_arguments"))
-            item_id, raw_value = values[:2]
+            subject_id, raw_value = values[:2]
             target_code = values[2] if len(values) == 3 else None
-            if item_id not in self.content.items:
+            if subcommand == "item" and subject_id not in self.content.items:
                 return self._admin_view(notice=self.texts.t("admin.bad_item"))
+            if subcommand == "prof" and subject_id not in self._prof_catalog():
+                return self._admin_view(notice=self.texts.t("admin.bad_profession"))
         else:
             if len(values) not in (1, 2):
                 return self._admin_view(notice=self.texts.t("admin.bad_arguments"))
@@ -74,6 +77,11 @@ class AdminMixin:
         if subcommand == "level":
             minimum = 1
             maximum = int(self.content.balance["hero"]["max_level"])
+            if not minimum <= value <= maximum:
+                return self._admin_view(notice=self.texts.t("admin.range_error", min=minimum, max=maximum))
+        elif subcommand == "prof":
+            minimum = 1
+            maximum = int(self.content.balance["professions"]["max_rank"])
             if not minimum <= value <= maximum:
                 return self._admin_view(notice=self.texts.t("admin.range_error", min=minimum, max=maximum))
         elif subcommand != "energy" and value <= 0:
@@ -98,8 +106,8 @@ class AdminMixin:
                 return self._admin_view(notice=self.texts.t("admin.range_error", min=0, max=maximum))
 
         if subcommand == "item":
-            self._bag_add(hero, item_id, value)
-            notice = self.texts.t("admin.item_granted", item=self._item_label(item_id), quantity=value, hero=hero.name)
+            self._bag_add(hero, subject_id, value)
+            notice = self.texts.t("admin.item_granted", item=self._item_label(subject_id), quantity=value, hero=hero.name)
         elif subcommand == "coins":
             hero.gold += value
             notice = self.texts.t("admin.coins_granted", amount=value, hero=hero.name)
@@ -116,10 +124,19 @@ class AdminMixin:
             hero.energy_max = value
             hero.energy = min(hero.energy, value)
             notice = self.texts.t("admin.energy_max_set", value=value, hero=hero.name)
-        else:
+        elif subcommand == "energy":
             hero.energy = value
             hero.energy_at = self.clock.now()
             notice = self.texts.t("admin.energy_set", value=value, max=self._energy_max(hero), hero=hero.name)
+        else:
+            pid = subject_id
+            hero.professions[pid] = xp_for_rank(self.content.balance["professions"]["rank_formula"], value)
+            if not self._prof_auto(pid) and pid not in hero.learned:
+                hero.learned.append(pid)
+            explorer = self._explorer_cfg()
+            if pid == explorer["profession"] and value >= int(explorer["ranks"]["master"]):
+                self._grant_title(hero, explorer["title"])
+            notice = self.texts.t("admin.prof_set", hero=hero.name, name=self._prof_name(pid), rank=value)
 
         self._save(hero)
         return self._admin_view(notice=notice)

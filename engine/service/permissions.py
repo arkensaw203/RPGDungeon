@@ -10,9 +10,9 @@ shows what a member has. The four permissions:
   🏗️ build   — activate and stop works, choose what is built (the camp's 💰 fund feeds the works it activates) and choose
                where the territory grows (what the 🤝 assistants already do);
   ⚒️ craft   — use the camp's 💰 fund for the professions with the chosen professions only, also while it is 🔒 closed
-               (always after the works, with the daily cap);
+               (after reserving for works, territory and level, with the daily cap);
   ⚔️ armory  — take gear from the ⚔️ Armería while the founder keeps it 🔒 closed, and take materials out of the 💰 fund
-               (only what the works and the next level do not need: /fs07);
+               (only what works, territory and the next level do not need: /fs07);
   👥 people  — accept and invite people (join requests, /inv_, who waits for room) and send 📣 announcements to everyone.
 The founder can always do everything; the 🤝 assistants keep their powers (🏗️ and 👥 come with the role). A member who
 leaves the camp loses its permissions. Every grant or removal is told to the member in their language. 👔 Encargados also
@@ -64,7 +64,8 @@ Reglas que nunca se rompen:
     1. Solo el fundador da y quita permisos, y solo a miembros de su campamento. El fundador siempre puede todo.
     2. Los 🤝 asistentes conservan lo que podían (🏗️ y 👥 por su cargo); un permiso nunca quita nada a nadie.
     3. Quien sale del campamento (🚪 Salir, 30 días sin jugar, 💀 caído) pierde sus permisos; quien no es miembro nunca tiene.
-    4. Sacar del 💰 fondo nunca toca lo que les falta a las obras activas y al ⏫ siguiente nivel (D-322: primero las obras) ni
+    4. Sacar del 💰 fondo nunca toca lo reservado para las obras activas, el territorio ni ⏫ el siguiente nivel
+       (D-354: obras → territorio → nivel) ni
        pasa los topes de la mochila (D-338); cada saque queda en 📜 Quién usó qué.
     5. Cada permiso que se da o se quita se le avisa al miembro en su idioma (_push_each).
     6. Ningún texto visible se escribe aquí: todo sale de content/locales (es_permisos.yaml y en_permisos.yaml).
@@ -576,11 +577,11 @@ class PermissionsMixin:
         return self._armory_view(hero, notice=t.t("perm.locked" if camp["armory_lock"] else "perm.unlocked"))
 
     def _fund_take_code(self, hero: Hero, code: int) -> View:
-        """/fs07: take out of the camp's 💰 fund what is left of that resource after the works (⚔️ or the founder).
+        """/fs07: take out of the camp's 💰 fund what is left of that resource after works, territory and the next level (⚔️ or the founder).
 
         [ES] Qué hace: con el permiso ⚔️ (o siendo el fundador) saca del fondo del campamento lo que sobra de ese recurso (el
-        mismo código /07 de 📦 Recursos) después de lo que les falta a las obras activas y al ⏫ siguiente nivel (_fund_surplus,
-        D-322), hasta lo que cabe en la mochila (_bag_room, D-338); queda en 📜 Quién usó qué ("take"). Desde cualquier lugar,
+        mismo código /07 de 📦 Recursos) después de reservar para las obras, el territorio y ⏫ el siguiente nivel (_fund_surplus,
+        D-354), hasta lo que cabe en la mochila (_bag_room, D-338); queda en 📜 Quién usó qué ("take"). Desde cualquier lugar,
         como depositar. La llama: text() con FUND_TAKE_RE. Si cambia, afecta: tests/test_venta_y_permisos.py."""
         t = self.texts
         camp = self._member_camp(hero)

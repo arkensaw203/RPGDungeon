@@ -203,6 +203,9 @@ def test_counters_rise_with_exploring_winning_and_gathering(service, clock):
     make_hero(service, "test:1", "Lyra")
     make_hero(service, "test:2", "Bram")
     found_at(service, "test:1", 6, 0)
+    record = service._upgrades("6:0")
+    record["fund"] = {"madera": 15, "piedra": 10, "fibra": 5}
+    service.store.put("upgrades", "6:0", record)
     service.act("test:1", "claim:7:0")                             # territory: no fights while we count
     new_guild(service)
     place(service, "test:1", 7, 0, backpack={}, energy=50)
@@ -324,6 +327,9 @@ def test_camps_without_a_guild_behave_as_before(service):
     service.act("test:1", "lvlgive")
     assert service.store.get("camp", "6:0")["level"] == 2
     set_level(service, 9)                                          # an old castle keeps growing its territory without a guild
+    record = service._upgrades("6:0")
+    record["fund"] = {"madera": 15, "piedra": 10, "fibra": 5}
+    service.store.put("upgrades", "6:0", record)
     service.act("test:1", "claim:6:1")
     camp = service.store.get("camp", "6:0")
     assert camp["level"] == 9 and [6, 1] in camp["zones"]

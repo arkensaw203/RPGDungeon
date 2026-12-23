@@ -4,17 +4,17 @@
 
 fcraft:
   # ---- 💰 Camp funds (🛡️ Guild → 💰 Funds)
-  state_open: "🛠️ Fund for professions: 🔓 open. What is left after the active works and the ⏫ next level, members use when they refine and craft at the camp's stations, up to {cap} a day each (you used {used} today)."
-  state_closed: "🛠️ Fund for professions: 🔒 closed. It only feeds the works and the ⏫ next level; the founder or a 🤝 assistant opens it here."
-  reserved: "🏗️ Kept for the works and the level: {items}"
+  state_open: "🛠️ Fund for professions: 🔓 open. What is left after the works, territory and ⏫ Next level, members use when they refine and craft at the camp's stations, up to {cap} a day each (you used {used} today)."
+  state_closed: "🛠️ Fund for professions: 🔒 closed. It feeds the works and reserves for territory and ⏫ Next level; the founder or a 🤝 assistant opens it here."
+  reserved: "🏗️ Kept for the works, territory and level: {items}"
   free: "🛠️ Left over for professions: {items}"
-  free_none: "🛠️ Nothing left over for professions: it all goes to the works and the level."
+  free_none: "🛠️ Nothing left over for professions: it is all reserved for works, territory and the level."
   close_button: "🔒 Close for professions"
   open_button: "🔓 Open for professions"
   log_button: "📜 Who used what"
   only_managers: "🔒 Only the founder or a 🤝 assistant opens or closes the fund for professions."
   opened: "🔓 You opened the fund for professions: members can use what is left over at the camp's stations."
-  closed: "🔒 You closed the fund for professions: now it only feeds the works and the next level."
+  closed: "🔒 You closed the fund for professions: it now only feeds the works and reserves for territory and the next level."
   # ---- 📜 Who used what
   log_title: "📜 Who used what"
   log_intro: "What each member took from the fund for their professions and who opened or closed it, newest first (the last {n})."

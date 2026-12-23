@@ -15,7 +15,7 @@ guildmenu:
   requests_line: "🙋 {n} {n|request is|requests are} waiting: see them in 👥 Members."
   funds_button: "💰 Camp funds"
   funds_title: "💰 Camp funds"
-  funds_intro: "💰 The fund feeds the camp's active works: each one takes what it lacks from here, the oldest activated first."
+  funds_intro: "💰 The fund feeds active works first; it also reserves for territory growth and ⏫ Next level."
   funds_works: "🔨 {n} {n|active work|active works} now."
   gfunds_button: "💰 Guild fund"
   gfunds_title: "💰 Guild fund"

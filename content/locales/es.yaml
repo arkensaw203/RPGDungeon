@@ -14,6 +14,7 @@ admin:
     /admin item id_objeto cantidad [código_jugador]
     /admin coins cantidad [código_jugador]
     /admin level nivel [código_jugador]
+    /admin prof id_oficio rango [código_jugador]
     /admin energymax valor [código_jugador]
     /admin energy valor [código_jugador]
     Sin código, el cambio es para tu héroe. El código de jugador tiene 8 cifras.
@@ -23,15 +24,51 @@ admin:
   bad_target: "⚠️ No encontré un jugador con ese código de 8 cifras."
   no_hero: "⚠️ Esa cuenta todavía no tiene un héroe."
   bad_item: "⚠️ Ese ID de objeto no existe."
+  bad_profession: "⚠️ Ese ID de oficio no existe o está bloqueado."
   bad_number: "⚠️ Escribe una cantidad entera."
   range_error: "⚠️ El valor debe estar entre {min} y {max}."
   item_granted: "✅ {quantity} × {item} entregados a {hero}."
   coins_granted: "✅ Se añadieron {amount} monedas a {hero}."
   level_set: "✅ Nivel de {hero} ajustado a {level}."
+  prof_set: "✅ Rango de {name} de {hero} ajustado a {rank}."
   energy_max_set: "✅ Energía máxima de {hero} ajustada a {value}."
   energy_set: "✅ Energía de {hero} ajustada a {value}/{max}."
   sync_denied: "⛔ No tienes permiso para sincronizar la energía."
   sync_done: "✅ Energía sincronizada: {changed} héroes actualizados, {same} ya estaban al día (base {base}, tope {cap})."
+
+unstuck:
+  title: "🧰 Recuperar héroe"
+  ok: "✅ No encontré datos claramente dañados que necesiten reparación."
+  notice: "✅ Revisión terminada: {fixed} reparación(es); {unfixable} asunto(s) sin corregir."
+  fixed_heading: "Cambios realizados ({count}):"
+  fixed_item: "✅ {item}"
+  unfixable_heading: "Revisar manualmente ({count}):"
+  unfixable_item: "⚠️ {item}"
+  fix_combat: "Se cerró el combate terminado y se aplicó su resultado."
+  fix_activity: "Se quitó una actividad con datos inválidos."
+  fix_flags: "Se cerraron pantallas pendientes."
+  fix_level: "Se ajustaron nivel, experiencia, puntos, talentos y vida."
+  fix_counters: "Se pusieron en cero contadores negativos."
+  fix_quantities: "Se pusieron en cero cantidades negativas de la mochila o el cinturón."
+  fix_vitals: "Se corrigieron vida o estado de caída."
+  fix_timestamps: "Se corrigieron relojes de regeneración inválidos."
+  fix_energy: "Se corrigió la energía negativa."
+  fix_energy_version: "Se corrigió la versión de energía."
+  fix_invites: "Se corrigió el contador de invitaciones."
+  fix_energy_max: "Se recalculó la energía máxima sin reducir la energía actual."
+  fix_coordinates: "Se corrigieron las coordenadas usando la fogata de origen."
+  fix_known: "Se actualizó la zona conocida actual."
+  fix_exploration: "Se ajustaron porcentajes de exploración al rango 0–100."
+  issue_record: "La ficha guardada no tiene una forma segura para cargarla."
+  issue_oath: "No se pudo verificar el juramento; no se modificó la ficha."
+  issue_fallen: "La ficha registra una caída permanente; no se modificó ni se movió."
+  issue_class: "La clase guardada no existe; no se cargó ni modificó la ficha."
+  issue_equipment: "Hay diferencias entre el equipo y sus registros de desgaste; se dejaron intactos."
+  issue_combat: "No se cerró el combate porque su resultado o sus datos no se pueden validar."
+  issue_active_activity: "Hay una actividad válida en curso; se dejó para que el motor la resuelva."
+  issue_level: "El nivel guardado no es seguro de corregir automáticamente."
+  issue_vitals: "La vida guardada no es numérica; se dejó intacta."
+  issue_energy: "La energía guardada no es numérica; se dejó intacta."
 
 # D-250: 🌐 el idioma del jugador. La primera pantalla (al tocar /start sin héroe) muestra language.title y language.ask
 # en todos los idiomas a la vez, porque todavía no sabemos cuál lee; cada botón lleva el nombre del idioma en ese idioma.

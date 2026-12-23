@@ -493,6 +493,9 @@ def test_camp_works_take_time_by_the_members_in_the_territory(service, clock):
     make_hero(service, "test:1", "Lyra")
     make_hero(service, "test:2", "Bram")
     found_at(service, "test:1", 6, 0)
+    record = service._upgrades("6:0")
+    record["fund"] = {"madera": 15, "piedra": 10, "fibra": 5}
+    service.store.put("upgrades", "6:0", record)
     service.act("test:1", "claim:7:0")                                # the territory: (6, 0) and (7, 0)
     uid = service._open_works(service.store.get("camp", "6:0"), service._upgrades("6:0"))[0]
     level = int(service._upgrade_catalog()[uid].get("level", 1))

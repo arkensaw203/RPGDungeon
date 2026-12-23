@@ -16,11 +16,11 @@ perm:
   craft:
     icon: "⚒️"
     name: "Oficios"
-    help: "⚒️ Oficios: usar el 💰 fondo para oficios con los oficios que elijas, también cuando está 🔒 cerrado (siempre después de las obras y con el tope del día)."
+    help: "⚒️ Oficios: usar el 💰 fondo para oficios con los oficios que elijas, también cuando está 🔒 cerrado (después de reservar obras, territorio y nivel, y con el tope del día)."
   armory:
     icon: "⚔️"
     name: "Armería y fondo"
-    help: "⚔️ Armería y fondo: tomar de la ⚔️ Armería cuando está 🔒 cerrada y sacar materiales del 💰 fondo (/fs07; solo lo que sobra después de las obras)."
+    help: "⚔️ Armería y fondo: tomar de la ⚔️ Armería cuando está 🔒 cerrada y sacar materiales del 💰 fondo (/fs07; solo lo que sobra después de reservar obras, territorio y nivel)."
   people:
     icon: "👥"
     name: "Gente y chat"
@@ -78,7 +78,7 @@ perm:
   push_taken: "🔑 En {camp} te quitaron el permiso {icon} {name}."
   push_crafts: "⚒️ Oficios: {items}. Con ellos usas el 💰 fondo para oficios también cuando está 🔒 cerrado."
   craft_title: "⚒️ Oficios con el fondo"
-  craft_intro: "⚒️ Con estos oficios {name} usa el 💰 fondo para oficios aunque esté 🔒 cerrado (siempre después de las obras y con el tope del día)."
+  craft_intro: "⚒️ Con estos oficios {name} usa el 💰 fondo para oficios aunque esté 🔒 cerrado (después de reservar obras, territorio y nivel, y con el tope del día)."
   craft_line: "{code} {mark} {name}"
   on_mark: "✅"
   off_mark: "▫️"
@@ -89,9 +89,9 @@ perm:
   craft_taken: "➖ {name} ya no usa el fondo con: {items}."
   fund_founder: "💰 El fondo para oficios está 🔒 cerrado para los demás; tú, el fundador, lo sigues usando (hoy te quedan {left})."
   fund_crafts: "💰 El fondo para oficios está 🔒 cerrado, pero tu permiso ⚒️ te deja usarlo con: {items} (hoy te quedan {left})."
-  take_hint: "📤 Sacar del fondo: escribe /fs y el código del recurso (/fs07). Solo sale lo que sobra después de las obras."
+  take_hint: "📤 Sacar del fondo: escribe /fs y el código del recurso (/fs07). Solo sale lo que sobra después de reservar para las obras, el territorio y el nivel."
   take_no_rights: "📤 Para sacar del fondo hace falta el permiso ⚔️ Armería y fondo: lo da el fundador."
-  take_none: "📤 No sobra {item} en el fondo: lo que hay es para las obras y el siguiente nivel."
+  take_none: "📤 No sobra {item} en el fondo: lo que hay está reservado para las obras, el territorio y el siguiente nivel."
   took: "📤 Sacaste del fondo: {items}."
   log_take: "📤 {name} sacó {items} del fondo · hace {ago}"
   note_button: "📣 Anuncio"
@@ -105,4 +105,4 @@ perm:
 faq:                           # [ES] D-346: ❓ /d69 (content/faq.yaml)
   d69:
     q: "🔑 ¿Cómo doy permisos en mi campamento?"
-    a: "Solo el fundador da permisos, a los miembros de su campamento: en 🛡️ Gremio → 👥 Miembros → 👔 Encargados (solo lo ve el fundador; también /encargados) toca el código de un tipo de permiso (/en1 a /en4) y sale la lista de miembros: con el código de cada uno (/em1) se lo das, y el mismo código se lo quita. Son cuatro: 🏗️ Construcción (activar obras, elegir qué se construye y hacia dónde crece el territorio), ⚒️ Oficios (usar el 💰 fondo para oficios con los oficios que elijas, también 🔒 cerrado), ⚔️ Armería y fondo (tomar de la ⚔️ Armería cuando la cierras y sacar del 💰 fondo con /fs07 lo que sobra después de las obras) y 👥 Gente y chat (aceptar e invitar gente y mandar 📣 anuncios, que quedan {announce_days} días arriba en 🛡️ Gremio). Tus 🤝 asistentes ya tienen 🏗️ y 👥. Al miembro le llega un aviso; quien sale del campamento los pierde. 👔 Encargados también te muestra 👀 lo que espera atención."
+    a: "Solo el fundador da permisos, a los miembros de su campamento: en 🛡️ Gremio → 👥 Miembros → 👔 Encargados (solo lo ve el fundador; también /encargados) toca el código de un tipo de permiso (/en1 a /en4) y sale la lista de miembros: con el código de cada uno (/em1) se lo das, y el mismo código se lo quita. Son cuatro: 🏗️ Construcción (activar obras, elegir qué se construye y hacia dónde crece el territorio), ⚒️ Oficios (usar el 💰 fondo para oficios con los oficios que elijas, también 🔒 cerrado), ⚔️ Armería y fondo (tomar de la ⚔️ Armería cuando la cierras y sacar del 💰 fondo con /fs07 lo que sobra después de reservar para las obras, el territorio y el nivel) y 👥 Gente y chat (aceptar e invitar gente y mandar 📣 anuncios, que quedan {announce_days} días arriba en 🛡️ Gremio). Tus 🤝 asistentes ya tienen 🏗️ y 👥. Al miembro le llega un aviso; quien sale del campamento los pierde. 👔 Encargados también te muestra 👀 lo que espera atención."

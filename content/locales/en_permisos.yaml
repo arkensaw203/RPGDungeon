@@ -12,11 +12,11 @@ perm:
   craft:
     icon: "⚒️"
     name: "Professions"
-    help: "⚒️ Professions: use the 💰 fund for professions with the professions you choose, also while it is 🔒 closed (always after the works and with the daily cap)."
+    help: "⚒️ Professions: use the 💰 fund for professions with the professions you choose, also while it is 🔒 closed (after reserving for works, territory and level, with the daily cap)."
   armory:
     icon: "⚔️"
     name: "Armory and fund"
-    help: "⚔️ Armory and fund: take from the ⚔️ Armory while it is 🔒 closed and take materials out of the 💰 fund (/fs07; only what is left after the works)."
+    help: "⚔️ Armory and fund: take from the ⚔️ Armory while it is 🔒 closed and take materials out of the 💰 fund (/fs07; only what is left after reserving for works, territory and level)."
   people:
     icon: "👥"
     name: "People and chat"
@@ -74,7 +74,7 @@ perm:
   push_taken: "🔑 In {camp} the {icon} {name} permission was taken from you."
   push_crafts: "⚒️ Professions: {items}. With them you use the 💰 fund for professions also while it is 🔒 closed."
   craft_title: "⚒️ Professions with the fund"
-  craft_intro: "⚒️ With these professions {name} uses the 💰 fund for professions even while it is 🔒 closed (always after the works and with the daily cap)."
+  craft_intro: "⚒️ With these professions {name} uses the 💰 fund for professions even while it is 🔒 closed (after reserving for works, territory and level, with the daily cap)."
   craft_line: "{code} {mark} {name}"
   on_mark: "✅"
   off_mark: "▫️"
@@ -85,9 +85,9 @@ perm:
   craft_taken: "➖ {name} no longer uses the fund with: {items}."
   fund_founder: "💰 The fund for professions is 🔒 closed for the others; you, the founder, still use it ({left} left today)."
   fund_crafts: "💰 The fund for professions is 🔒 closed, but your ⚒️ permission lets you use it with: {items} ({left} left today)."
-  take_hint: "📤 Take from the fund: type /fs and the resource's code (/fs07). Only what is left after the works comes out."
+  take_hint: "📤 Take from the fund: type /fs and the resource's code (/fs07). Only what is left after reserving for works, territory and level comes out."
   take_no_rights: "📤 Taking from the fund needs the ⚔️ Armory and fund permission: the founder gives it."
-  take_none: "📤 There is no {item} left in the fund: what is there is for the works and the next level."
+  take_none: "📤 There is no {item} left in the fund: what is there is reserved for works, territory and the next level."
   took: "📤 You took from the fund: {items}."
   log_take: "📤 {name} took {items} from the fund · {ago} ago"
   note_button: "📣 Announcement"
@@ -101,4 +101,4 @@ perm:
 faq:
   d69:
     q: "🔑 How do I give permissions in my camp?"
-    a: "Only the founder gives permissions, to the members of their camp: in 🛡️ Guild → 👥 Members → 👔 Managers (only the founder sees it; also /managers) tap a permission type's code (/en1 to /en4) and the list of members comes up: with each one's code (/em1) you give it, and the same code takes it away. There are four: 🏗️ Building (activate works, choose what is built and where the territory grows), ⚒️ Professions (use the 💰 fund for professions with the professions you choose, also while 🔒 closed), ⚔️ Armory and fund (take from the ⚔️ Armory when you close it and take out of the 💰 fund with /fs07 what is left after the works) and 👥 People and chat (accept and invite people and send 📣 announcements, which stay {announce_days} days on top of 🛡️ Guild). Your 🤝 assistants already have 🏗️ and 👥. The member gets a notice; whoever leaves the camp loses them. 👔 Managers also shows you 👀 what needs attention."
+    a: "Only the founder gives permissions, to the members of their camp: in 🛡️ Guild → 👥 Members → 👔 Managers (only the founder sees it; also /managers) tap a permission type's code (/en1 to /en4) and the list of members comes up: with each one's code (/em1) you give it, and the same code takes it away. There are four: 🏗️ Building (activate works, choose what is built and where the territory grows), ⚒️ Professions (use the 💰 fund for professions with the professions you choose, also while 🔒 closed), ⚔️ Armory and fund (take from the ⚔️ Armory when you close it and take out of the 💰 fund with /fs07 what is left after reserving for works, territory and level) and 👥 People and chat (accept and invite people and send 📣 announcements, which stay {announce_days} days on top of 🛡️ Guild). Your 🤝 assistants already have 🏗️ and 👥. The member gets a notice; whoever leaves the camp loses them. 👔 Managers also shows you 👀 what needs attention."

@@ -77,6 +77,7 @@ El dueño pidió el juego también en inglés: "añadas la traducción al inglé
 | Cazador · Sacerdote · Mago | Hunter · Priest · Mage | | /ir1, /ir2… | /go1, /go2… |
 | 📋 Mis oficios | 📋 My professions | | /misoficios, /aprender | /myprofessions, /learn |
 | 📚 Aprender oficios | 📚 Learn professions | | /feedback | /feedback |
+| /desatascar | /unstuck |
 
 /stats, /inv, /hero, /bio, /start y los códigos son iguales en los dos idiomas: ❓ Dudas (/d07), 📦 Recursos (/07), vender al mercader (/v07) y los oficios (/minero, /cocina: el código es el id del oficio).
 

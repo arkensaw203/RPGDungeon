@@ -159,7 +159,7 @@ guides_page:
       ✉️ Para invitar: /inv_ y el código de jugador del otro (cada uno lo ve en 👤 Héroe).
       💬 Lo que escribes en el chat del juego le llega a todo tu gremio; lo del último día está en 📢 Chat.
       💰 Fondo (con campamento, 💰 Fondos del campamento) → 💰 Depositar: pones materiales desde donde estés, con su código (/f02).
-      🛠️ Lo que sobra del fondo (después de las obras y del siguiente nivel) lo usas al refinar y fabricar en las estaciones del campamento, hasta {fund_cap} por día.
+      🛠️ Lo que sobra del fondo (después de las obras, el territorio y el siguiente nivel) lo usas al refinar y fabricar en las estaciones del campamento, hasta {fund_cap} por día.
       ⚔️ Armería: dejas equipo con /a1 y lo tomas con /t1.
       🗺️ Lo que explora uno lo sabe todo el gremio (la experiencia es de quien explora). Si sales, te quedas con lo tuyo.
       ⏳ Con el campamento lleno, el fundador o un 🤝 asistente puede sumarte al gremio a esperar lugar (hasta {waiting_max}); cuando haya lugar, entras solo, por orden de llegada.

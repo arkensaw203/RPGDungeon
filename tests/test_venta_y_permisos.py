@@ -243,7 +243,7 @@ def test_crafts_let_a_member_use_the_closed_fund_only_with_the_chosen_profession
     assert "test:2" not in (service.store.get("camp", KEY).get("perms") or {})
 
 
-def test_armory_and_fund_lock_the_armory_and_take_only_what_the_works_leave(service):
+def test_armory_and_fund_lock_the_armory_and_take_only_what_reservations_leave(service):
     camp_with(service, "Bram")
     hero = service._load("test:1")
     hero.backpack["espada_2"] = 1

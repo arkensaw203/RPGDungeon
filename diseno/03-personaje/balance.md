@@ -1174,7 +1174,7 @@ El jefe de la chica se gana como el de un 👹 campamento enemigo (85-97 %), con
 
 | Número | Antes | Ahora |
 |---|---|---|
-| `camps.grow_cost_per_level` | 🪵15 🪨10 🌿5 × el nivel; cada vez sumaba 1 nivel y 1 zona | el mismo número × las zonas que ya tiene; suma solo 1 zona (para un campamento de antes, el mismo precio: su nivel era igual a sus zonas) |
+| `camps.grow_cost_per_level` | 🪵15 🪨10 🌿5 × el nivel; cada vez sumaba 1 nivel y 1 zona | el mismo número × las zonas que ya tiene; suma solo 1 zona (para un campamento de antes, el mismo precio: su nivel era igual a sus zonas). Desde D-354 se paga del 💰 fondo después de reservar las obras; el costo no cambia |
 | `camps.zones_by_stage` (nuevo) | — sin tope (1 zona por nivel) | campamento 3 · aldea 5 · pueblo 9 · ciudad 15 · castillo 25 (la tabla de E-218, confirmada por el dueño) |
 | `camps.level_up` (nuevo) | — subir era agrandar | las obras construidas que pide cada nivel: 2 🔥 Fogón y 🪵 Empalizada · 3 🗼 Torre de vigía y ⛲ Pozo · 4 Refugio, Granero y Trampas · 5 Ahumadero, Perrera y Cabañas · 6 Muralla y Huerto · 7 Braseros · 8 Enfermería y Biblioteca · 9 Torres de arqueros y Foso (Claude, provisional) |
 | `camps.level_up_cost_per_level` (nuevo) | — | 🪵30 🪨20 🌿10 × el nivel actual (de 1 a 9: 1.080 de madera, 720 de piedra y 360 de fibra) (Claude, provisional) |
@@ -1697,7 +1697,7 @@ El dueño pidió que los del gremio "puedan primero construir las estructuras y 
 **Qué cambia al jugar.**
 
 - **Nada sale del juego ni entra:** el material del fondo lo juntaron los miembros; ahora, además de las obras, puede ir a sus oficios. No se crean monedas ni materiales.
-- **Las obras no esperan más que antes:** la reserva (lo que les falta a las obras activas y a ⏫ Siguiente nivel) nunca se usa para oficios.
+- **Las obras y el territorio conservan su prioridad (D-354):** el fondo reserva en orden obras activas → próximo territorio → ⏫ Siguiente nivel; solo el excedente puede usarse para oficios.
 - **Un artesano del campamento sube más rápido:** con el fondo lleno, hasta 40 unidades por día más de material para refinar o fabricar (con una receta de 3 maderas por tablón, 13 vueltas de 1 ⚡ y ~78 de experiencia de oficio). El freno es el tope y su ⚡.
 - **Lo que no cambia:** lo que piden las obras y el nivel, el 🏛️ Mercado (el fondo no se vende ahí) y el combate.
 

@@ -1317,3 +1317,16 @@ v0_64_3:
     - "Decreased the hunt energy from 2 to 1."
     - "simplified reply system for guild chat."
     - "optimized hero menu."
+
+v0_64_4:
+  version: "0.64.4"
+  title: "⚔️ Lost Realms 0.64.4: Mejoras del campamento"
+  title_en: "⚔️ Lost Realms 0.64.4: Camp Improvements"
+  notes:
+    - "Agrandar el territorio ahora se paga del fondo del campamento, sin usar la mochila de quien elige la zona."
+    - "El fondo prioriza las obras, el territorio y después el siguiente nivel; los oficios usan lo que sobra."
+    - "?? Si tu h?roe queda atascado por datos da?ados, prueba /desatascar o /unstuck: corrige lo seguro y deja intacto lo que necesita revisi?n."
+  notes_en:
+    - "Territory expansion is now paid from the camp fund, not the chooser's backpack."
+    - "The fund prioritizes construction, territory, and then the next level; professions use the surplus."
+    - "🧰 If damaged data gets your hero stuck, try /unstuck or /desatascar: it fixes safe issues and leaves anything needing review unchanged."

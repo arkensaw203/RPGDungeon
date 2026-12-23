@@ -770,11 +770,11 @@ class GremioMixin:
 
         [ES] Qué hace: la pantalla del fondo, en orden por código (pedido del dueño del 20-oct-2026: "Fondo del campamento → un
         botón que se llame 💰 Fondos del campamento, listado en orden con su código"). Después de fundar: para qué sirve (le da
-        a las obras activas lo que les falta), cuántas obras activas hay, cada recurso con su código de 📦 Recursos (/07) y la
+        a las obras activas lo que les falta y reserva para el territorio y el nivel), cuántas obras activas hay, cada recurso con su código de 📦 Recursos (/07) y la
         pista de los códigos. Antes de fundar (💰 Fondo del gremio): lo mismo con lo que pide fundar (✅ o ▫️). Botones:
         💰 Depositar ("gfund": tu mochila con los códigos /f02, quién dio qué) y ↩️ Volver al gremio. Sin gremio, la pantalla
         del gremio. D-322 (0.47): después de fundar suma el fondo para oficios (_fund_craft_lines: 🔓/🔒, el tope del día, lo
-        guardado para las obras y el nivel, lo que sobra) y los botones 📜 Quién usó qué ("gflog") y, para el fundador o un 🤝
+        guardado para las obras, el territorio y el nivel, lo que sobra) y los botones 📜 Quién usó qué ("gflog") y, para el fundador o un 🤝
         asistente, 🔒 Cerrar / 🔓 Abrir para oficios ("gfcraft"): 4 botones como mucho. D-325 (0.49): debajo de las obras
         activas, la línea de la 🌾 cosecha de la muralla (game.py _harvest_line). La llama: el botón 💰 Fondos ("gfunds"; también
         el del aviso de la cosecha), el ↩️ de 💰 Depositar y de 📜 Quién usó qué, y _fund_craft_toggle. Si cambia, afecta:
@@ -2228,14 +2228,18 @@ class GremioMixin:
                          floor=int(self.content.balance.get("works", {}).get("floor_minutes", 10))))
         return lines
 
-    def _take_from_fund(self, record: dict[str, Any], need: dict[str, int], progress: dict[str, int]) -> dict[str, int]:
+    def _take_from_fund(self, record: dict[str, Any], need: dict[str, int], progress: dict[str, int],
+                        reserve: dict[str, int] | None = None) -> dict[str, int]:
         """What the camp's fund gives a work; it only gives what the work lacks (D-269: what the guild's fund left at founding;
-        D-291: also what the members deposit after it, with 💰 Depositar or /f02). [ES] La llaman: game.py _give_to_work y
-        _feed_works. Si cambia, afecta: a dónde va el fondo del campamento."""
+        D-291: also what the members deposit after it, with 💰 Depositar or /f02). An optional reserve protects higher-priority
+        fund needs. [ES] La llaman: game.py _give_to_work y _feed_works; con reserva, también ⏫ Siguiente nivel y 🗺️ Territorio.
+        Si cambia, afecta: a dónde va el fondo del campamento."""
         fund = record.get("fund") or {}
+        reserve = reserve or {}
         given: dict[str, int] = {}
         for item, n in need.items():
-            give = min(n - int(progress.get(item, 0)), int(fund.get(item, 0)))
+            available = max(0, int(fund.get(item, 0)) - int(reserve.get(item, 0)))
+            give = min(n - int(progress.get(item, 0)), available)
             if give <= 0:
                 continue
             fund[item] -= give
@@ -2568,14 +2572,13 @@ class GremioMixin:
         """balance.yaml "fund_crafts" (D-322): daily_cap, default_open, log_kept and log_shown."""
         return self.content.balance.get("fund_crafts", {})
 
-    def _fund_reserve(self, camp: dict[str, Any], record: dict[str, Any], actor: Hero | None = None) -> dict[str, int]:
-        """What the active works and the next level still lack, per material: the fund keeps it for them (D-322).
+    def _fund_works_reserve(self, camp: dict[str, Any], record: dict[str, Any],
+                            actor: Hero | None = None) -> dict[str, int]:
+        """What active works still lack, per material, before territory or the next level can use the fund.
 
-        [ES] Qué hace: suma lo que les falta a las obras activas (lo que pide cada una con los beneficios del campamento, menos lo
-        aportado, con lo crudo de más contado como refinado: _credit_raw) y a ⏫ Siguiente nivel (camps.level_up_cost_per_level ×
-        nivel, menos lo aportado); las monedas no (el fondo no guarda monedas). Eso nunca se usa para oficios. En castillo no hay
-        nivel siguiente. La llaman: _fund_surplus y _fund_craft_lines. Si cambia, afecta: cuánto del fondo queda para oficios
-        (tests/test_fondo_para_oficios.py)."""
+        [ES] Qué hace: suma lo que les falta a las obras activas (con beneficios y lo crudo de más contado como refinado:
+        _credit_raw). Esta es la primera reserva: ni el territorio ni el nivel pueden gastar esos materiales.
+        La llaman: _fund_higher_priority_reserve y el pago del territorio. Si cambia, afecta: tests/test_fondo_para_oficios.py."""
         reserve: dict[str, int] = {}
         perks = self._camp_perks(camp, actor)
         catalog = self._upgrade_catalog()
@@ -2589,6 +2592,28 @@ class GremioMixin:
                 lack = int(n) - int(progress.get(item, 0))
                 if item != "coins" and lack > 0:
                     reserve[item] = reserve.get(item, 0) + lack
+        return reserve
+
+    def _fund_higher_priority_reserve(self, camp: dict[str, Any], record: dict[str, Any],
+                                      actor: Hero | None = None) -> dict[str, int]:
+        """Works and territory reserve: what the next level must leave untouched (D-354).
+
+        [ES] Qué hace: suma primero lo que falta a las obras activas y después el costo del próximo territorio posible. Esa
+        reserva protege ambos antes de que ⏫ Siguiente nivel use el fondo. La llaman: _fund_reserve, _lvlup_give y
+        _feed_levelup. Si cambia, afecta: prioridades del fondo (tests/test_fondo_para_oficios.py, tests/test_siguiente_nivel.py)."""
+        reserve = self._fund_works_reserve(camp, record, actor)
+        territory = self._territory_cost_here(camp)
+        for item, n in territory.items():
+            reserve[item] = reserve.get(item, 0) + int(n)
+        return reserve
+
+    def _fund_reserve(self, camp: dict[str, Any], record: dict[str, Any], actor: Hero | None = None) -> dict[str, int]:
+        """What works, territory and the next level still need, in that priority order (D-354).
+
+        [ES] Qué hace: reserva las obras activas, el costo de agrandar el territorio y lo que falta a ⏫ Siguiente nivel, en ese
+        orden. Lo reservado no se usa para oficios ni para /fs07; en castillo no hay nivel siguiente. La llaman: _fund_surplus
+        y _fund_craft_lines. Si cambia, afecta: cuánto del fondo queda para oficios (tests/test_fondo_para_oficios.py)."""
+        reserve = self._fund_higher_priority_reserve(camp, record, actor)
         level = int(camp.get("level", 1))
         if level < self._camp_top_level():
             given = self._lvlup_progress(record, level + 1)["given"]
@@ -2736,7 +2761,7 @@ class GremioMixin:
         """The 🛠️ part of 💰 Fondos del campamento: 🔓/🔒, the daily cap and your use today, what is kept and what is free (D-322).
 
         [ES] Qué hace: dice si el fondo para oficios está 🔓 abierto o 🔒 cerrado, el tope por día y cuánto usaste hoy, qué
-        guarda el fondo para las obras activas y el nivel (lo que hay de la reserva) y qué sobra para oficios. La llama:
+        guarda el fondo para las obras activas, el territorio y el nivel (lo que hay de la reserva) y qué sobra para oficios. La llama:
         _guild_funds_view. Si cambia, afecta: tests/test_fondo_para_oficios.py."""
         t = self.texts
         fund = record.get("fund") or {}
@@ -2754,8 +2779,8 @@ class GremioMixin:
     def _fund_craft_toggle(self, hero: Hero) -> View:
         """🔓 Abrir / 🔒 Cerrar para oficios in 💰 Fondos: only the founder or a 🤝 assistant; written in 📜 the log (D-322).
 
-        [ES] Qué hace: el fundador o un asistente (_camp_manager) abre o cierra el uso del fondo para oficios (el fondo sigue
-        alimentando las obras y el nivel igual). Un miembro común no puede (aviso). Queda en 📜 Quién usó qué. La llama: el botón
+        [ES] Qué hace: el fundador o un asistente (_camp_manager) abre o cierra el uso del fondo para oficios (las reservas de
+        obras, territorio y nivel siguen igual). Un miembro común no puede (aviso). Queda en 📜 Quién usó qué. La llama: el botón
         "gfcraft" de 💰 Fondos. Si cambia, afecta: tests/test_fondo_para_oficios.py."""
         t = self.texts
         camp = self._member_camp(hero)

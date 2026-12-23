@@ -73,7 +73,9 @@ lvlall:                        # [ES] D-313 (0.41.1): 📜 Qué pide cada nivel,
 territory:                     # [ES] D-304: 🗺️ Agrandar territorio, hacia dónde crece
   title: "🗺️ Agrandar territorio"
   header: "🗺️ Tu campamento ocupa {zones} de las {cap} zonas que permite la etapa {stage}."
-  cost: "Cada zona nueva cuesta {items}, de tu mochila."
+  cost: "Cada zona nueva cuesta {items}, del fondo del campamento."
+  fund_available: "💰 Disponible para agrandar, después de reservar las obras: {items}."
+  fund_missing: "💰 Al fondo le falta para agrandar: {items}."
   hint: "Mira los recursos que conoces de cada una: elige con estrategia."
   managers_only: "🤝 La dirección la eligen el fundador o un asistente."
   at_cap: "Llegaste al tope de zonas de tu nivel: sube de nivel para agrandar más."
@@ -91,8 +93,9 @@ territory:                     # [ES] D-304: 🗺️ Agrandar territorio, hacia 
   more: "➡️ Más zonas"
   page: "Página {n} de {total}"
   grown: "🗺️ ¡El territorio creció hacia el {dir}! Ahora tiene {zones} de {cap} zonas (sumó ({x}, {y}))."
+  grown_fund: "🗺️ ¡El territorio creció hacia el {dir}! Ahora tiene {zones} de {cap} zonas (sumó ({x}, {y})). El fondo del campamento pagó {items}."
   grown_push: "🗺️ {hero} agrandó {camp} hacia el {dir}: sumó ({x}, {y}) y tiene {zones} de {cap} zonas."
-  info_line: "🗺️ Agrandar el territorio suma 1 zona vecina (hasta {cap} en esta etapa) y cuesta {items}."   # [ES] D-309 (0.49): sin el +50 % de tu territorio; la 🌾 cosecha de la muralla va en la línea de abajo
+  info_line: "🗺️ Agrandar el territorio suma 1 zona vecina (hasta {cap} en esta etapa) y cuesta {items} del fondo del campamento."   # [ES] D-354: lo paga el fondo; D-309 (0.49): sin el +50 % de tu territorio; la 🌾 cosecha de la muralla va en la línea de abajo
   dir:                         # [ES] las 8 direcciones desde el centro del campamento (el norte suma a la y; el este, a la x)
     n: "⬆️ Norte"
     ne: "↗️ Noreste"
