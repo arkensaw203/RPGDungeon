@@ -45,6 +45,7 @@ unstuck:
   unfixable_heading: "Revisar manualmente ({count}):"
   unfixable_item: "⚠️ {item}"
   fix_combat: "Se cerró el combate terminado y se aplicó su resultado."
+  fix_combat_abandon: "Se abandonó un combate cuyo resultado no se podía verificar, sin aplicar consecuencias."
   fix_activity: "Se quitó una actividad con datos inválidos."
   fix_flags: "Se cerraron pantallas pendientes."
   fix_level: "Se ajustaron nivel, experiencia, puntos, talentos y vida."

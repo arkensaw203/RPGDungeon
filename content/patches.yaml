@@ -1330,3 +1330,12 @@ v0_64_4:
     - "Territory expansion is now paid from the camp fund, not the chooser's backpack."
     - "The fund prioritizes construction, territory, and then the next level; professions use the surplus."
     - "🧰 If damaged data gets your hero stuck, try /unstuck or /desatascar: it fixes safe issues and leaves anything needing review unchanged."
+
+v0_64_5:
+  version: "0.64.5"
+  title: "⚔️ Lost Realms 0.64.5: Recuperación segura"
+  title_en: "⚔️ Lost Realms 0.64.5: Safe Recovery"
+  notes:
+    - "🧰 /desatascar y /unstuck ahora abandonan los combates cuyo resultado no se puede verificar, sin aplicar consecuencias."
+  notes_en:
+    - "🧰 /unstuck and /desatascar now abandon combats whose outcome cannot be verified, without applying consequences."

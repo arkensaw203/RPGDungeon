@@ -43,6 +43,7 @@ unstuck:
   unfixable_heading: 'Needs manual review ({count}):'
   unfixable_item: '⚠️ {item}'
   fix_combat: The finished combat was closed and its result applied.
+  fix_combat_abandon: An unverifiable combat was abandoned without applying consequences.
   fix_activity: An activity with invalid data was cleared.
   fix_flags: Pending screens were closed.
   fix_level: Level, experience, points, talents, and health were adjusted.

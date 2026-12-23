@@ -2,6 +2,7 @@ import pytest
 
 from conftest import make_hero
 from engine.combat.engine import make_combat
+from engine.core import CombatEnded, HeroDowned
 from engine.hero import hero_stats
 
 
@@ -103,18 +104,48 @@ def test_finished_combat_is_closed_with_its_outcome(service):
     assert service.texts.t("unstuck.fix_combat") in "\n".join(view.body)
 
 
-def test_unresolved_combat_is_left_untouched(service):
+@pytest.mark.parametrize("combat", [
+    {"outcome": None},
+    {"outcome": "victory"},
+    {"outcome": "victory", "enemy": {"id": "lobo_ceniciento", "level": 1}, "seed": "bad", "draws": 0,
+     "log": [], "hero": {}},
+    {"outcome": "victory", "enemy": {"id": "lobo_ceniciento", "level": 1}, "seed": 1, "draws": 0,
+     "log": "bad", "hero": {}},
+])
+def test_unverifiable_combat_is_abandoned_without_consequences(service, combat):
     make_hero(service)
-    combat = {"outcome": None}
+    hero = service._load("test:1")
+    service._mark_seen(hero)
+    service._save(hero)
     service.store.put("combat", "test:1", combat)
     hero_before = service.store.get("hero", "test:1")
+    events = []
+    service.bus.subscribe(CombatEnded, events.append)
+    service.bus.subscribe(HeroDowned, events.append)
 
     view = service.act("test:1", "unstuck")
 
     assert view.kind == "unstuck"
-    assert service.store.get("combat", "test:1") == combat
+    assert service.store.get("combat", "test:1") is None
     assert service.store.get("hero", "test:1") == hero_before
-    assert service.texts.t("unstuck.issue_combat") in "\n".join(view.body)
+    assert service.texts.t("unstuck.fix_combat_abandon") in "\n".join(view.body)
+    assert events == []
+
+
+def test_safe_repairs_run_alongside_combat_abandonment(service):
+    make_hero(service)
+    stored = service.store.get("hero", "test:1")
+    stored["activity"] = ["invalid"]
+    service.store.put("hero", "test:1", stored)
+    service.store.put("combat", "test:1", {"outcome": None})
+
+    view = service.act("test:1", "unstuck")
+
+    assert service.store.get("combat", "test:1") is None
+    assert service.store.get("hero", "test:1")["activity"] is None
+    body = "\n".join(view.body)
+    assert service.texts.t("unstuck.fix_activity") in body
+    assert service.texts.t("unstuck.fix_combat_abandon") in body
 
 
 @pytest.mark.parametrize(

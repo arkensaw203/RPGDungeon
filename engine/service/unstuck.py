@@ -138,10 +138,6 @@ class UnstuckMixin:
         if not self._unstuck_equipment_safe(stored_hero):
             report["unfixable"].append(self.texts.t("unstuck.issue_equipment"))
             return report
-        combat = self.store.get("combat", account_id)
-        if combat is not None and not self._unstuck_combat_closable(combat):
-            report["unfixable"].append(self.texts.t("unstuck.issue_combat"))
-            return report
         return None
 
     def _unstuck_wear_record_valid(self, record: Any, item_id: str) -> bool:
@@ -213,10 +209,6 @@ class UnstuckMixin:
             return report
 
         combat = self.store.get("combat", hero.id)
-        if combat is not None and not self._unstuck_combat_closable(combat):
-            report["unfixable"].append(self.texts.t("unstuck.issue_combat"))
-            report["short_circuit"] = True
-            return report
 
         activity = hero.activity
         if activity is not None:
@@ -379,9 +371,13 @@ class UnstuckMixin:
             report["fixed"].append(self.texts.t("unstuck.fix_exploration"))
 
         if combat is not None:
-            ended = self._end_combat(hero, combat)
-            report["fixed"].append(self.texts.t("unstuck.fix_combat"))
-            report["details"].extend(ended.body)
+            if self._unstuck_combat_closable(combat):
+                ended = self._end_combat(hero, combat)
+                report["fixed"].append(self.texts.t("unstuck.fix_combat"))
+                report["details"].extend(ended.body)
+            else:
+                self.store.delete("combat", hero.id)
+                report["fixed"].append(self.texts.t("unstuck.fix_combat_abandon"))
 
         return report
 
